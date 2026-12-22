@@ -85,3 +85,10 @@
 - 默认资源为英国英语，中文使用 Hans/Hant 资源。未支持的系统语言回退到英语。
 - YCommon 固定提交 `9400735753aa102bc7c445c9f2e3961b73883468`，CI 只发布其 core SDK 到本地 Maven 仓库。手动构建请先在该提交的 YCommon 执行 `gradle -p common-build -PycommonBaseOnly=true :core:publishAllPublicationsToSdkLocalRepository`，再运行 `gradle -PycommonRepository=/absolute/path/to/YCommon/common-build/build/sdk-repository :app:assembleDebug`。
 - 语言切换不改动数据键；系统中已经显示的通知文字在下次通知更新时刷新。
+
+## 正式版签名与发布
+- 正式版工作流：Signed Android Release。首次加入时自动运行，之后可在 Actions 中手动运行。
+- 在仓库 Settings → Secrets and variables → Actions 中配置原有正式签名的四个 Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`。不要把签名密钥或密码提交到仓库。
+- 可在 Actions Variables 设置 `RELEASE_CERT_SHA256` 固定预期证书 SHA-256；已有正式发布时工作流也会验证上一正式版本的签名指纹。
+- 工作流执行 release lint、仅 arm64 构建、zipalign、apksigner 签名及验证，发布 APK、SHA256SUMS 和签名证书报告到 GitHub Releases。已存在版本不会被覆盖。
+- 如果安装的是由其他证书签名的 Debug APK，请先在应用中导出备份；不同证书的 APK 不能直接覆盖安装。
