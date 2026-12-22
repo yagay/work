@@ -40,8 +40,24 @@ jobs:
         with:
           gradle-version: '9.4.1'
 
+      - name: Checkout pinned YCommon
+        uses: actions/checkout@v4
+        with:
+          repository: yagay/YCommon
+          ref: 9400735753aa102bc7c445c9f2e3961b73883468
+          path: ycommon-sdk
+          persist-credentials: false
+
+      - name: Publish pinned YCommon core
+        run: |
+          gradle -p ycommon-sdk/common-build -PycommonBaseOnly=true :core:publishAllPublicationsToSdkLocalRepository --stacktrace
+          echo "YCOMMON_REPOSITORY=$PWD/ycommon-sdk/common-build/build/sdk-repository" >> "$GITHUB_ENV"
+
+      - name: Verify translation catalogues
+        run: python3 tools/check_locales.py
+
       - name: Run Android lint
-        run: gradle :app:lintDebug --stacktrace
+        run: gradle -PycommonRepository="$YCOMMON_REPOSITORY" :app:lintDebug --stacktrace
 
       - name: Print lint report
         if: always()
@@ -51,7 +67,7 @@ jobs:
           fi
 
       - name: Build arm64-v8a debug APK
-        run: gradle -PciArm64Only=true :app:assembleDebug --stacktrace
+        run: gradle -PycommonRepository="$YCOMMON_REPOSITORY" -PciArm64Only=true :app:assembleDebug --stacktrace
 
       - name: Prepare fixed APK name
         shell: bash

@@ -17,7 +17,7 @@ import android.window.OnBackInvokedDispatcher;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
-public class WorkAlarmActivity extends Activity {
+public class WorkAlarmActivity extends LocalizedActivity {
     private static final String PREFS = "work_hours_prefs";
     private int snoozeCount;
 
@@ -40,14 +40,14 @@ public class WorkAlarmActivity extends Activity {
         root.setPadding(dp(28), dp(40), dp(28), dp(40));
         root.setBackgroundColor(UiStyle.PAGE_BG);
 
-        TextView title = new TextView(this); title.setText("上班闹钟"); title.setTextSize(30); title.setTextColor(UiStyle.TEXT); title.setGravity(Gravity.CENTER); root.addView(title);
+        TextView title = new TextView(this); title.setText(WorkLanguage.text(R.string.wh_text_073)); title.setTextSize(30); title.setTextColor(UiStyle.TEXT); title.setGravity(Gravity.CENTER); root.addView(title);
         TextView time = new TextView(this); time.setText(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))); time.setTextSize(64); time.setTextColor(UiStyle.PRIMARY); time.setGravity(Gravity.CENTER); LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(18);root.addView(time,tp);
-        TextView message = new TextView(this); message.setText(snoozeCount > 0 ? "稍后提醒 · 第 " + snoozeCount + " 次" : "到上班时间了"); message.setTextSize(18); message.setTextColor(UiStyle.TEXT_MUTED); message.setGravity(Gravity.CENTER); LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,-2);mp.topMargin=dp(8);root.addView(message,mp);
+        TextView message = new TextView(this); message.setText(snoozeCount > 0 ? WorkLanguage.text(R.string.wh_text_334) + snoozeCount + WorkLanguage.text(R.string.wh_text_335) : WorkLanguage.text(R.string.wh_text_074)); message.setTextSize(18); message.setTextColor(UiStyle.TEXT_MUTED); message.setGravity(Gravity.CENTER); LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,-2);mp.topMargin=dp(8);root.addView(message,mp);
 
         if (snoozeEnabled) {
-            Button snooze = new Button(this); snooze.setText("稍后 " + snoozeMinutes + " 分钟"); UiStyle.button(this,snooze,false); snooze.setOnClickListener(v->doAction(WorkAlarmRingService.ACTION_SNOOZE)); LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(54));sp.topMargin=dp(44);root.addView(snooze,sp);
+            Button snooze = new Button(this); snooze.setText(WorkLanguage.text(R.string.wh_text_075) + snoozeMinutes + WorkLanguage.text(R.string.wh_text_076)); UiStyle.button(this,snooze,false); snooze.setOnClickListener(v->doAction(WorkAlarmRingService.ACTION_SNOOZE)); LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(54));sp.topMargin=dp(44);root.addView(snooze,sp);
         }
-        Button stop = new Button(this); stop.setText("停止闹钟"); UiStyle.button(this,stop,true); stop.setOnClickListener(v->doAction(WorkAlarmRingService.ACTION_STOP)); LinearLayout.LayoutParams xp=new LinearLayout.LayoutParams(-1,dp(58));xp.topMargin=dp(12);root.addView(stop,xp);
+        Button stop = new Button(this); stop.setText(WorkLanguage.text(R.string.wh_text_077)); UiStyle.button(this,stop,true); stop.setOnClickListener(v->doAction(WorkAlarmRingService.ACTION_STOP)); LinearLayout.LayoutParams xp=new LinearLayout.LayoutParams(-1,dp(58));xp.topMargin=dp(12);root.addView(stop,xp);
         setContentView(root);
         AppThemeManager.applySystemBars(this);
         registerBackHandler();

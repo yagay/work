@@ -23,7 +23,6 @@ public final class WorkAlarmManager {
     public static final String ENABLED_KEY = "work_alarm_enabled";
     public static final String FOLLOW_WORK_TIME_KEY = "work_alarm_follow_work_time";
     public static final String ALARM_TIME_KEY = "work_alarm_time";
-    public static final String ALARM_LABEL = "上班闹钟";
 
     private static final String PREFS = "work_hours_prefs";
     private static final String RUNTIME_PREFS = "work_alarm_runtime";

@@ -165,7 +165,7 @@ public class EnhancedWorkHoursApplication extends WorkHoursApplication {
         replaceSettingValue(
                 activity,
                 root,
-                "自动停止",
+                WorkLanguage.text(R.string.wh_text_207),
                 WorkAlarmOptions.AUTO_STOP_MINUTES_KEY,
                 WorkAlarmOptions.DEFAULT_AUTO_STOP_MINUTES,
                 0);
@@ -173,7 +173,7 @@ public class EnhancedWorkHoursApplication extends WorkHoursApplication {
         replaceSettingValue(
                 activity,
                 root,
-                "稍后提醒间隔",
+                WorkLanguage.text(R.string.wh_text_214),
                 WorkAlarmOptions.SNOOZE_MINUTES_KEY,
                 WorkAlarmOptions.DEFAULT_SNOOZE_MINUTES,
                 1);
@@ -251,7 +251,7 @@ public class EnhancedWorkHoursApplication extends WorkHoursApplication {
         holder.addView(input, inputParams);
 
         TextView unit = new TextView(activity);
-        unit.setText(" 分钟");
+        unit.setText(WorkLanguage.text(R.string.wh_text_076));
         unit.setTextSize(14);
         unit.setGravity(Gravity.CENTER_VERTICAL);
         holder.addView(unit, new LinearLayout.LayoutParams(

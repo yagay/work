@@ -18,7 +18,7 @@ import android.widget.Toast;
  * Notification denial must not prevent exact-alarm/full-screen access from being
  * checked, and duplicate callers should not launch two permission flows at once.
  */
-public class WorkAlarmPermissionActivity extends Activity {
+public class WorkAlarmPermissionActivity extends LocalizedActivity {
     private static final int REQUEST_NOTIFICATIONS = 7401;
     private static final int REQUEST_EXACT_ALARM = 7402;
     private static final int REQUEST_FULL_SCREEN = 7403;
@@ -114,7 +114,7 @@ public class WorkAlarmPermissionActivity extends Activity {
         if (!WorkAlarmNotification.canPostNotifications(this)) {
             Toast.makeText(
                     this,
-                    "未允许通知：闹钟仍可能响铃，但看不到停止通知",
+                    WorkLanguage.text(R.string.wh_text_078),
                     Toast.LENGTH_LONG).show();
         }
         // Notification permission is optional for scheduling itself. Continue so a
@@ -130,7 +130,7 @@ public class WorkAlarmPermissionActivity extends Activity {
             } else {
                 Toast.makeText(
                         this,
-                        "需要允许精确闹钟，才能保证按时响铃",
+                        WorkLanguage.text(R.string.wh_text_079),
                         Toast.LENGTH_LONG).show();
                 finish();
             }
@@ -138,7 +138,7 @@ public class WorkAlarmPermissionActivity extends Activity {
             if (!canUseFullScreenIntent()) {
                 Toast.makeText(
                         this,
-                        "未允许全屏提醒：锁屏时可能只显示顶部闹钟通知",
+                        WorkLanguage.text(R.string.wh_text_080),
                         Toast.LENGTH_LONG).show();
             }
             finish();

@@ -14,13 +14,13 @@ public final class WorkAlarmReminderNotification {
     private WorkAlarmReminderNotification() { }
 
     public static void showUpcoming(Context context, String alarmDate, long triggerAtMillis) {
-        show(context, "上班闹钟即将响铃", "可从这里随时关闭这次闹钟", alarmDate, triggerAtMillis, false);
+        show(context, WorkLanguage.text(R.string.wh_text_387), WorkLanguage.text(R.string.wh_text_388), alarmDate, triggerAtMillis, false);
     }
 
     public static void showSnoozed(Context context, int minutes, int snoozeCount, long triggerAtMillis) {
         show(context,
-                "上班闹钟已稍后提醒",
-                minutes + " 分钟后再次响铃 · 第 " + snoozeCount + " 次",
+                WorkLanguage.text(R.string.wh_text_389),
+                minutes + WorkLanguage.text(R.string.wh_text_390) + snoozeCount + WorkLanguage.text(R.string.wh_text_335),
                 "",
                 triggerAtMillis,
                 true);
@@ -38,9 +38,9 @@ public final class WorkAlarmReminderNotification {
 
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL,
-                "上班闹钟待响提醒",
+                WorkLanguage.text(R.string.wh_text_391),
                 NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("闹钟接近响铃或稍后提醒期间持续显示，方便随时关闭");
+        channel.setDescription(WorkLanguage.text(R.string.wh_text_392));
         channel.setSound(null, null);
         channel.enableVibration(false);
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -70,7 +70,7 @@ public final class WorkAlarmReminderNotification {
                 .setAutoCancel(false)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(content)
-                .addAction(new Notification.Action.Builder(null, "关闭这次闹钟", stop).build());
+                .addAction(new Notification.Action.Builder(null, WorkLanguage.text(R.string.wh_text_393), stop).build());
 
         if (triggerAtMillis > 0L) {
             builder.setWhen(triggerAtMillis).setShowWhen(true).setUsesChronometer(false);

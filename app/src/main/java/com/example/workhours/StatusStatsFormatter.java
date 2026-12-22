@@ -10,9 +10,9 @@ public final class StatusStatsFormatter {
     private StatusStatsFormatter() { }
 
     public static String format(int workDays, int leaveDays, int holidayDays, int restDays) {
-        return "工作 " + workDays + "天"
-                + SEPARATOR + "请假 " + leaveDays + "天"
-                + SEPARATOR + "公共假日 " + holidayDays + "天"
-                + SEPARATOR + "休息 " + restDays + "天";
+        return WorkLanguage.text(R.string.wh_text_370) + workDays + WorkLanguage.text(R.string.wh_text_037)
+                + SEPARATOR + WorkLanguage.text(R.string.wh_text_371) + leaveDays + WorkLanguage.text(R.string.wh_text_037)
+                + SEPARATOR + WorkLanguage.text(R.string.wh_text_372) + holidayDays + WorkLanguage.text(R.string.wh_text_037)
+                + SEPARATOR + WorkLanguage.text(R.string.wh_text_373) + restDays + WorkLanguage.text(R.string.wh_text_037);
     }
 }

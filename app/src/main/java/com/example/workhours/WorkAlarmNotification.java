@@ -36,9 +36,9 @@ public final class WorkAlarmNotification {
 
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "上班闹钟同步",
+                WorkLanguage.text(R.string.wh_text_059),
                 NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("后台自动同步失败时提醒点击完成同步");
+        channel.setDescription(WorkLanguage.text(R.string.wh_text_060));
         manager.createNotificationChannel(channel);
 
         Intent retry = new Intent(context, WorkAlarmRetryActivity.class)
@@ -49,8 +49,8 @@ public final class WorkAlarmNotification {
 
         Notification.Builder builder = new Notification.Builder(context, CHANNEL_ID);
         builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("下周闹钟需要确认同步")
-                .setContentText("后台自动同步被系统阻止，点一下完成同步。")
+                .setContentTitle(WorkLanguage.text(R.string.wh_text_061))
+                .setContentText(WorkLanguage.text(R.string.wh_text_062))
                 .setContentIntent(retryIntent)
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_REMINDER)
@@ -68,23 +68,23 @@ public final class WorkAlarmNotification {
 
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "上班闹钟同步",
+                WorkLanguage.text(R.string.wh_text_059),
                 NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("通知系统闹钟自动更新是否成功");
+        channel.setDescription(WorkLanguage.text(R.string.wh_text_063));
         manager.createNotificationChannel(channel);
 
         String title;
         String text;
         if (automatic) {
-            title = success ? "下周闹钟自动更新成功" : "下周闹钟自动更新失败";
+            title = success ? WorkLanguage.text(R.string.wh_text_064) : WorkLanguage.text(R.string.wh_text_065);
             text = success
-                    ? "系统闹钟写入请求已成功发送。"
-                    : "无法写入系统时钟，请打开 App 检查设置。";
+                    ? WorkLanguage.text(R.string.wh_text_066)
+                    : WorkLanguage.text(R.string.wh_text_067);
         } else {
-            title = success ? "上班闹钟设置成功" : "上班闹钟设置失败";
+            title = success ? WorkLanguage.text(R.string.wh_text_068) : WorkLanguage.text(R.string.wh_text_069);
             text = success
-                    ? "系统闹钟写入请求已成功发送。"
-                    : "无法写入系统时钟，请确认时钟应用可用。";
+                    ? WorkLanguage.text(R.string.wh_text_066)
+                    : WorkLanguage.text(R.string.wh_text_070);
         }
 
         Intent openApp = new Intent(context, MainActivity.class)

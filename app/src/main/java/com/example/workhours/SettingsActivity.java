@@ -44,7 +44,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-public class SettingsActivity extends Activity {
+public class SettingsActivity extends LocalizedActivity {
 
     // Unified settings-page typography and sizing.
     private static final int UI_PAGE_TITLE_SP = 22;
@@ -155,28 +155,52 @@ public class SettingsActivity extends Activity {
         UiStyle.navButton(this, back);
         back.setOnClickListener(v -> finish());
         top.addView(back, new LinearLayout.LayoutParams(dp(58), dp(48)));
-        TextView title = text("工作时间设置", UI_PAGE_TITLE_SP, true);
+        TextView title = text(WorkLanguage.text(R.string.wh_text_175), UI_PAGE_TITLE_SP, true);
         top.addView(title, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView info = text("设置一次后，App 会按工作时间和休息规则自动计算。", UI_BODY_SP, false);
+        TextView info = text(WorkLanguage.text(R.string.wh_text_176), UI_BODY_SP, false);
         info.setPadding(0, dp(18), 0, dp(18));
         root.addView(info);
 
-        LinearLayout appearanceSection = createCollapsibleSection(root, "外观主题", false);
-        TextView appearanceInfo = text("选择 App 的显示主题。跟随系统会自动使用手机当前的浅色或深色模式。", UI_BODY_SP, false);
+        LinearLayout appearanceSection = createCollapsibleSection(root, WorkLanguage.text(R.string.wh_text_177), false);
+        TextView appearanceInfo = text(WorkLanguage.text(R.string.wh_text_178), UI_BODY_SP, false);
         appearanceInfo.setPadding(0, 0, 0, dp(8));
         appearanceSection.addView(appearanceInfo);
         themeModeButton = optionButton();
         themeModeButton.setOnClickListener(v -> chooseThemeMode());
-        LinearLayout themeRow = settingInputRow("主题模式", dp(180));
+        LinearLayout themeRow = settingInputRow(WorkLanguage.text(R.string.wh_text_179), dp(180));
         themeRow.addView(themeModeButton, compactInputParams(dp(180)));
         appearanceSection.addView(themeRow);
         refreshThemeButton();
+        Button languageButton = optionButton();
+        LinearLayout languageRow = settingInputRow(WorkLanguage.text(R.string.language_title), dp(180));
+        languageRow.addView(languageButton, compactInputParams(dp(180)));
+        appearanceSection.addView(languageRow);
+        String[] choices = {"system", "zh-Hans", "zh-Hant", "en"};
+        String[] labels = {WorkLanguage.text(R.string.follow_system),
+                WorkLanguage.text(R.string.language_zh_hans),
+                WorkLanguage.text(R.string.language_zh_hant),
+                WorkLanguage.text(R.string.language_en)};
+        com.yagay.common.sdk.locale.YLocaleManager languages = WorkLanguage.manager(this);
+        int currentLanguage = java.util.Arrays.asList(choices).indexOf(languages.localChoice());
+        languageButton.setText(labels[Math.max(0, currentLanguage)]);
+        languageButton.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.language_title)
+                .setSingleChoiceItems(labels, Math.max(0, currentLanguage), (dialog, which) -> {
+                    dialog.dismiss();
+                    languages.setLocalChoice(choices[which]);
+                    // Same effective language (e.g. system -> English) still needs a refreshed setting label.
+                    if (WorkLanguage.locale(this).toLanguageTag().equals(
+                            getResources().getConfiguration().getLocales().get(0).toLanguageTag())) {
+                        languageButton.setText(labels[which]);
+                    }
+                }).setNegativeButton(R.string.wh_text_024, null).show());
 
-        LinearLayout basicSection = createCollapsibleSection(root, "基本工作设置", true);
-        basicSection.addView(text("工作开始日期（可选）", UI_SECTION_TITLE_SP, true));
-        TextView startDateInfo = text("开始日期之前不会计入工时。", UI_BODY_SP, false);
+
+        LinearLayout basicSection = createCollapsibleSection(root, WorkLanguage.text(R.string.wh_text_180), true);
+        basicSection.addView(text(WorkLanguage.text(R.string.wh_text_181), UI_SECTION_TITLE_SP, true));
+        TextView startDateInfo = text(WorkLanguage.text(R.string.wh_text_182), UI_BODY_SP, false);
         startDateInfo.setPadding(0, dp(4), 0, dp(8));
         basicSection.addView(startDateInfo);
 
@@ -189,36 +213,36 @@ public class SettingsActivity extends Activity {
         dateRow.addView(workStartDateButton, new LinearLayout.LayoutParams(0, dp(UI_ACTION_DP), 1f));
         Button clearDate = new Button(this);
         UiStyle.button(this, clearDate, false);
-        clearDate.setText("清除");
+        clearDate.setText(WorkLanguage.text(R.string.wh_text_183));
         clearDate.setOnClickListener(v -> confirmClearWorkStartDate());
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(dp(86), dp(UI_ACTION_DP));
         clearParams.leftMargin = dp(8);
         dateRow.addView(clearDate, clearParams);
 
-        TextView timeTitle = text("每天工作时间", UI_SECTION_TITLE_SP, true);
+        TextView timeTitle = text(WorkLanguage.text(R.string.wh_text_184), UI_SECTION_TITLE_SP, true);
         timeTitle.setPadding(0, dp(24), 0, dp(8));
         basicSection.addView(timeTitle);
-        LinearLayout startRow = settingInputRow("上班时间", dp(126));
+        LinearLayout startRow = settingInputRow(WorkLanguage.text(R.string.wh_text_185), dp(126));
         startInput = input("09:00", InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME);
         startRow.addView(startInput, compactInputParams(dp(126)));
         basicSection.addView(startRow);
 
-        LinearLayout endRow = settingInputRow("下班时间", dp(126));
+        LinearLayout endRow = settingInputRow(WorkLanguage.text(R.string.wh_text_186), dp(126));
         endInput = input("17:30", InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME);
         endRow.addView(endInput, compactInputParams(dp(126)));
         basicSection.addView(endRow);
 
-        LinearLayout breakRow = settingInputRow("休息时间", dp(126));
+        LinearLayout breakRow = settingInputRow(WorkLanguage.text(R.string.wh_text_187), dp(126));
         breakInput = input("30", InputType.TYPE_CLASS_NUMBER);
         breakRow.addView(breakInput, compactInputParams(dp(126)));
         basicSection.addView(breakRow);
 
-        LinearLayout alarmSection = createCollapsibleSection(root, "上班闹钟", false);
-        TextView alarmInfo = text("开启后由系统 AlarmManager 保存未来工作日闹钟，App 被清后台也不会影响已设置的闹钟。使用系统默认闹钟铃声和震动；公共假日、请假和休息日自动排除。", UI_BODY_SP, false);
+        LinearLayout alarmSection = createCollapsibleSection(root, WorkLanguage.text(R.string.wh_text_073), false);
+        TextView alarmInfo = text(WorkLanguage.text(R.string.wh_text_188), UI_BODY_SP, false);
         alarmInfo.setPadding(0, 0, 0, dp(4));
         alarmSection.addView(alarmInfo);
         workAlarmCheck = new CheckBox(this);
-        workAlarmCheck.setText("自动设置上班闹钟");
+        workAlarmCheck.setText(WorkLanguage.text(R.string.wh_text_189));
         workAlarmCheck.setTextSize(UI_LABEL_SP);
         workAlarmCheck.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (alarmOptionsGroup != null) alarmOptionsGroup.setVisibility(
@@ -234,11 +258,11 @@ public class SettingsActivity extends Activity {
         alarmSection.addView(alarmOptionsGroup);
 
         alarmFollowWorkTimeCheck = new CheckBox(this);
-        alarmFollowWorkTimeCheck.setText("闹钟时间跟随上班时间");
+        alarmFollowWorkTimeCheck.setText(WorkLanguage.text(R.string.wh_text_190));
         alarmFollowWorkTimeCheck.setTextSize(UI_LABEL_SP);
         alarmOptionsGroup.addView(alarmFollowWorkTimeCheck);
 
-        alarmTimeGroup = settingInputRow("自定义闹钟时间", dp(126));
+        alarmTimeGroup = settingInputRow(WorkLanguage.text(R.string.wh_text_191), dp(126));
         alarmTimeInput = input("07:30", InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME);
         alarmTimeGroup.addView(alarmTimeInput, compactInputParams(dp(126)));
         alarmOptionsGroup.addView(alarmTimeGroup);
@@ -250,80 +274,80 @@ public class SettingsActivity extends Activity {
             if (!loadingSettings) persistSettings(false, false);
         });
 
-        LinearLayout updateTimeRow = settingInputRow("每周同步时间", dp(126));
+        LinearLayout updateTimeRow = settingInputRow(WorkLanguage.text(R.string.wh_text_192), dp(126));
         alarmUpdateTimeInput = input("12:00", InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME);
         updateTimeRow.addView(alarmUpdateTimeInput, compactInputParams(dp(126)));
         alarmOptionsGroup.addView(updateTimeRow);
-        TextView updateTimeInfo = text("每周日到这个时间重新计算未来工作日并刷新系统闹钟；不会重复创建同一天的闹钟。", UI_BODY_SP, false);
+        TextView updateTimeInfo = text(WorkLanguage.text(R.string.wh_text_193), UI_BODY_SP, false);
         updateTimeInfo.setPadding(0, dp(4), 0, 0);
         alarmOptionsGroup.addView(updateTimeInfo);
 
         LinearLayout alarmBehaviorSection = alarmOptionsGroup;
-        TextView alarmBehaviorTitle = text("响铃与稍后提醒", UI_SECTION_TITLE_SP, true);
+        TextView alarmBehaviorTitle = text(WorkLanguage.text(R.string.wh_text_194), UI_SECTION_TITLE_SP, true);
         alarmBehaviorTitle.setPadding(0, dp(18), 0, dp(6));
         alarmBehaviorSection.addView(alarmBehaviorTitle);
-        TextView behaviorInfo = text("单独设置铃声、震动、渐强、稍后提醒和按键行为。电源键/Home 键由 Android 系统保留，App 无法可靠拦截。", UI_BODY_SP, false);
+        TextView behaviorInfo = text(WorkLanguage.text(R.string.wh_text_195), UI_BODY_SP, false);
         behaviorInfo.setPadding(0, 0, 0, dp(8));
         alarmBehaviorSection.addView(behaviorInfo);
 
         alarmRingtoneButton = new Button(this);
         UiStyle.button(this, alarmRingtoneButton, false);
         alarmRingtoneButton.setOnClickListener(v -> chooseAlarmRingtone());
-        LinearLayout ringtoneRow = settingInputRow("闹钟铃声", dp(180));
+        LinearLayout ringtoneRow = settingInputRow(WorkLanguage.text(R.string.wh_text_196), dp(180));
         ringtoneRow.addView(alarmRingtoneButton, compactInputParams(dp(180)));
         alarmBehaviorSection.addView(ringtoneRow);
 
         alarmVibrateCheck = new CheckBox(this);
-        alarmVibrateCheck.setText("响铃时震动"); alarmVibrateCheck.setTextSize(UI_LABEL_SP);
+        alarmVibrateCheck.setText(WorkLanguage.text(R.string.wh_text_197)); alarmVibrateCheck.setTextSize(UI_LABEL_SP);
         alarmBehaviorSection.addView(alarmVibrateCheck);
 
         vibrationPatternButton = optionButton();
-        vibrationPatternButton.setOnClickListener(v -> chooseOption("震动方式", vibrationPatternButton,
-                new String[]{"普通","强烈","间歇"}, new String[]{"normal","strong","pulse"}));
-        LinearLayout vibrationRow = settingInputRow("震动方式", dp(150));
+        vibrationPatternButton.setOnClickListener(v -> chooseOption(WorkLanguage.text(R.string.wh_text_198), vibrationPatternButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_199),WorkLanguage.text(R.string.wh_text_200),WorkLanguage.text(R.string.wh_text_201)}, new String[]{"normal","strong","pulse"}));
+        LinearLayout vibrationRow = settingInputRow(WorkLanguage.text(R.string.wh_text_198), dp(150));
         vibrationRow.addView(vibrationPatternButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(vibrationRow);
 
         fadeButton = optionButton();
-        fadeButton.setOnClickListener(v -> chooseIntOption("音量渐强", fadeButton,
-                new String[]{"关闭","15 秒","30 秒","60 秒"}, new int[]{0,15,30,60}, WorkAlarmOptions.FADE_SECONDS_KEY));
-        LinearLayout fadeRow = settingInputRow("音量渐强", dp(150)); fadeRow.addView(fadeButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(fadeRow);
+        fadeButton.setOnClickListener(v -> chooseIntOption(WorkLanguage.text(R.string.wh_text_202), fadeButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_203),WorkLanguage.text(R.string.wh_text_204),WorkLanguage.text(R.string.wh_text_205),WorkLanguage.text(R.string.wh_text_206)}, new int[]{0,15,30,60}, WorkAlarmOptions.FADE_SECONDS_KEY));
+        LinearLayout fadeRow = settingInputRow(WorkLanguage.text(R.string.wh_text_202), dp(150)); fadeRow.addView(fadeButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(fadeRow);
 
         autoStopButton = optionButton();
-        autoStopButton.setOnClickListener(v -> chooseIntOption("自动停止", autoStopButton,
-                new String[]{"不自动停止","5 分钟","10 分钟","15 分钟","30 分钟"}, new int[]{0,5,10,15,30}, WorkAlarmOptions.AUTO_STOP_MINUTES_KEY));
-        LinearLayout autoStopRow = settingInputRow("自动停止", dp(150)); autoStopRow.addView(autoStopButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(autoStopRow);
+        autoStopButton.setOnClickListener(v -> chooseIntOption(WorkLanguage.text(R.string.wh_text_207), autoStopButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_208),WorkLanguage.text(R.string.wh_text_209),WorkLanguage.text(R.string.wh_text_210),WorkLanguage.text(R.string.wh_text_211),WorkLanguage.text(R.string.wh_text_212)}, new int[]{0,5,10,15,30}, WorkAlarmOptions.AUTO_STOP_MINUTES_KEY));
+        LinearLayout autoStopRow = settingInputRow(WorkLanguage.text(R.string.wh_text_207), dp(150)); autoStopRow.addView(autoStopButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(autoStopRow);
 
-        snoozeEnabledCheck = new CheckBox(this); snoozeEnabledCheck.setText("允许稍后提醒"); snoozeEnabledCheck.setTextSize(UI_LABEL_SP); alarmBehaviorSection.addView(snoozeEnabledCheck);
+        snoozeEnabledCheck = new CheckBox(this); snoozeEnabledCheck.setText(WorkLanguage.text(R.string.wh_text_213)); snoozeEnabledCheck.setTextSize(UI_LABEL_SP); alarmBehaviorSection.addView(snoozeEnabledCheck);
         snoozeMinutesButton = optionButton();
-        snoozeMinutesButton.setOnClickListener(v -> chooseIntOption("稍后提醒间隔", snoozeMinutesButton,
-                new String[]{"5 分钟","10 分钟","15 分钟","20 分钟"}, new int[]{5,10,15,20}, WorkAlarmOptions.SNOOZE_MINUTES_KEY));
-        LinearLayout snoozeRow = settingInputRow("稍后提醒间隔", dp(150)); snoozeRow.addView(snoozeMinutesButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(snoozeRow);
+        snoozeMinutesButton.setOnClickListener(v -> chooseIntOption(WorkLanguage.text(R.string.wh_text_214), snoozeMinutesButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_209),WorkLanguage.text(R.string.wh_text_210),WorkLanguage.text(R.string.wh_text_211),WorkLanguage.text(R.string.wh_text_215)}, new int[]{5,10,15,20}, WorkAlarmOptions.SNOOZE_MINUTES_KEY));
+        LinearLayout snoozeRow = settingInputRow(WorkLanguage.text(R.string.wh_text_214), dp(150)); snoozeRow.addView(snoozeMinutesButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(snoozeRow);
 
         snoozeMaxButton = optionButton();
-        snoozeMaxButton.setOnClickListener(v -> chooseIntOption("最多稍后次数", snoozeMaxButton,
-                new String[]{"1 次","2 次","3 次","5 次","不限"}, new int[]{1,2,3,5,99}, WorkAlarmOptions.SNOOZE_MAX_KEY));
-        LinearLayout snoozeMaxRow = settingInputRow("最多稍后次数", dp(150)); snoozeMaxRow.addView(snoozeMaxButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(snoozeMaxRow);
+        snoozeMaxButton.setOnClickListener(v -> chooseIntOption(WorkLanguage.text(R.string.wh_text_216), snoozeMaxButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_217),WorkLanguage.text(R.string.wh_text_218),WorkLanguage.text(R.string.wh_text_219),WorkLanguage.text(R.string.wh_text_220),WorkLanguage.text(R.string.wh_text_221)}, new int[]{1,2,3,5,99}, WorkAlarmOptions.SNOOZE_MAX_KEY));
+        LinearLayout snoozeMaxRow = settingInputRow(WorkLanguage.text(R.string.wh_text_216), dp(150)); snoozeMaxRow.addView(snoozeMaxButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(snoozeMaxRow);
 
         alarmKeyActionButton = optionButton();
-        alarmKeyActionButton.setOnClickListener(v -> chooseOption("音量/媒体键行为", alarmKeyActionButton,
-                new String[]{"稍后提醒","停止闹钟","保持系统音量功能"}, new String[]{"snooze","stop","volume"}));
-        LinearLayout keyRow = settingInputRow("音量/媒体键", dp(180)); keyRow.addView(alarmKeyActionButton, compactInputParams(dp(180))); alarmBehaviorSection.addView(keyRow);
+        alarmKeyActionButton.setOnClickListener(v -> chooseOption(WorkLanguage.text(R.string.wh_text_222), alarmKeyActionButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_223),WorkLanguage.text(R.string.wh_text_077),WorkLanguage.text(R.string.wh_text_224)}, new String[]{"snooze","stop","volume"}));
+        LinearLayout keyRow = settingInputRow(WorkLanguage.text(R.string.wh_text_225), dp(180)); keyRow.addView(alarmKeyActionButton, compactInputParams(dp(180))); alarmBehaviorSection.addView(keyRow);
 
         alarmBackActionButton = optionButton();
-        alarmBackActionButton.setOnClickListener(v -> chooseOption("返回键行为", alarmBackActionButton,
-                new String[]{"稍后提醒","停止闹钟","禁用返回键"}, new String[]{"snooze","stop","none"}));
-        LinearLayout backRow = settingInputRow("返回键", dp(150)); backRow.addView(alarmBackActionButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(backRow);
+        alarmBackActionButton.setOnClickListener(v -> chooseOption(WorkLanguage.text(R.string.wh_text_226), alarmBackActionButton,
+                new String[]{WorkLanguage.text(R.string.wh_text_223),WorkLanguage.text(R.string.wh_text_077),WorkLanguage.text(R.string.wh_text_227)}, new String[]{"snooze","stop","none"}));
+        LinearLayout backRow = settingInputRow(WorkLanguage.text(R.string.wh_text_228), dp(150)); backRow.addView(alarmBackActionButton, compactInputParams(dp(150))); alarmBehaviorSection.addView(backRow);
 
-        Button testAlarm = actionRow("测试闹钟");
+        Button testAlarm = actionRow(WorkLanguage.text(R.string.wh_text_229));
         LinearLayout.LayoutParams testParams = new LinearLayout.LayoutParams(-1, dp(UI_ROW_DP));
         testParams.topMargin = dp(8);
         alarmBehaviorSection.addView(testAlarm, testParams);
         testAlarm.setOnClickListener(v -> testAlarmNow());
 
-        TextView permissionState = text("精确闹钟和全屏闹钟权限会在开启自动闹钟时申请；如被系统关闭，可再次点“自动设置上班闹钟”进入授权。", 12, false);
+        TextView permissionState = text(WorkLanguage.text(R.string.wh_text_230), 12, false);
         permissionState.setPadding(0,dp(8),0,0); alarmBehaviorSection.addView(permissionState);
 
-        LinearLayout dailyHoursRow = settingInputRow("每天工时（自动）", dp(126));
+        LinearLayout dailyHoursRow = settingInputRow(WorkLanguage.text(R.string.wh_text_231), dp(126));
         previewText = text("", 16, true);
         previewText.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         dailyHoursRow.addView(previewText, compactInputParams(dp(126)));
@@ -337,12 +361,12 @@ public class SettingsActivity extends Activity {
         endInput.addTextChangedListener(hoursWatcher);
         breakInput.addTextChangedListener(hoursWatcher);
 
-        LinearLayout restHolidaySection = createCollapsibleSection(root, "休息与公共假日", true);
+        LinearLayout restHolidaySection = createCollapsibleSection(root, WorkLanguage.text(R.string.wh_text_232), true);
         LinearLayout holidaySection = restHolidaySection;
-        TextView holidayTitle = text("公共假日", UI_SECTION_TITLE_SP, true);
+        TextView holidayTitle = text(WorkLanguage.text(R.string.wh_text_125), UI_SECTION_TITLE_SP, true);
         holidayTitle.setPadding(0, 0, 0, dp(6));
         holidaySection.addView(holidayTitle);
-        TextView holidayInfo = text("公共假日会自动从正常工时和上班闹钟中排除；是否计算一天工资可在下方设置。请假和休息可直接在主页月历中编辑，长按日期可多选批量修改。", UI_BODY_SP, false);
+        TextView holidayInfo = text(WorkLanguage.text(R.string.wh_text_233), UI_BODY_SP, false);
         holidayInfo.setPadding(0, 0, 0, dp(8));
         holidaySection.addView(holidayInfo);
         holidayRegionButton = new Button(this);
@@ -350,7 +374,7 @@ public class SettingsActivity extends Activity {
         holidayRegionButton.setOnClickListener(v -> chooseHolidayRegion());
         holidaySection.addView(holidayRegionButton, new LinearLayout.LayoutParams(-1, dp(UI_ACTION_DP)));
 
-        LinearLayout holidayPayRow = settingInputRow("公共假日算一天工资", dp(52));
+        LinearLayout holidayPayRow = settingInputRow(WorkLanguage.text(R.string.wh_text_234), dp(52));
         publicHolidayPaidCheck = new CheckBox(this);
         publicHolidayPaidCheck.setText("");
         publicHolidayPaidCheck.setGravity(Gravity.CENTER);
@@ -361,7 +385,7 @@ public class SettingsActivity extends Activity {
         holidayPayRow.addView(publicHolidayPaidCheck, compactInputParams(dp(52)));
         holidaySection.addView(holidayPayRow);
 
-        TextView holidayHistoryTitle = text("公共假日历史", 14, true);
+        TextView holidayHistoryTitle = text(WorkLanguage.text(R.string.wh_text_235), 14, true);
         holidayHistoryTitle.setPadding(0, dp(10), 0, dp(5));
         holidaySection.addView(holidayHistoryTitle);
         holidayHistoryContainer = new LinearLayout(this);
@@ -369,16 +393,16 @@ public class SettingsActivity extends Activity {
         holidaySection.addView(holidayHistoryContainer);
 
         LinearLayout restSection = restHolidaySection;
-        TextView restTitle = text("休息规则", UI_SECTION_TITLE_SP, true);
+        TextView restTitle = text(WorkLanguage.text(R.string.wh_text_236), UI_SECTION_TITLE_SP, true);
         restTitle.setPadding(0, dp(20), 0, dp(6));
         restSection.addView(restTitle);
-        TextView restRuleInfo = text("每周休息日和每月固定休息日二选一，只会使用当前选中的规则。", UI_BODY_SP, false);
+        TextView restRuleInfo = text(WorkLanguage.text(R.string.wh_text_237), UI_BODY_SP, false);
         restRuleInfo.setPadding(0, 0, 0, dp(8));
         restSection.addView(restRuleInfo);
 
         weeklyRestModeButton = optionButton();
         weeklyRestModeButton.setOnClickListener(v -> chooseRestRuleMode());
-        LinearLayout restModeRow = settingInputRow("规则类型", dp(190));
+        LinearLayout restModeRow = settingInputRow(WorkLanguage.text(R.string.wh_text_238), dp(190));
         restModeRow.addView(weeklyRestModeButton, compactInputParams(dp(190)));
         restSection.addView(restModeRow);
         monthlyRestModeButton = null;
@@ -388,10 +412,10 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams wrgp = new LinearLayout.LayoutParams(-1, -2);
         wrgp.topMargin = dp(12);
         restSection.addView(weeklyRestGroup, wrgp);
-        TextView weeklyInfo = text("点选固定休息日；高亮表示休息。默认周六、周日休息。", UI_BODY_SP, false);
+        TextView weeklyInfo = text(WorkLanguage.text(R.string.wh_text_239), UI_BODY_SP, false);
         weeklyInfo.setPadding(0, 0, 0, dp(8));
         weeklyRestGroup.addView(weeklyInfo);
-        String[] names = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
+        String[] names = {WorkLanguage.text(R.string.wh_text_240), WorkLanguage.text(R.string.wh_text_241), WorkLanguage.text(R.string.wh_text_242), WorkLanguage.text(R.string.wh_text_243), WorkLanguage.text(R.string.wh_text_244), WorkLanguage.text(R.string.wh_text_245), WorkLanguage.text(R.string.wh_text_246)};
         LinearLayout restRow1 = new LinearLayout(this);
         restRow1.setOrientation(LinearLayout.HORIZONTAL);
         weeklyRestGroup.addView(restRow1);
@@ -421,7 +445,7 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams mrgp = new LinearLayout.LayoutParams(-1, -2);
         mrgp.topMargin = dp(12);
         restSection.addView(monthlyRestGroup, mrgp);
-        TextView monthlyInfo = text("点选日期作为每月固定休息日。月份用于查看日期对应星期和周末；所选日期会每月重复。", UI_BODY_SP, false);
+        TextView monthlyInfo = text(WorkLanguage.text(R.string.wh_text_247), UI_BODY_SP, false);
         monthlyInfo.setPadding(0, 0, 0, dp(8));
         monthlyRestGroup.addView(monthlyInfo);
         monthlyRestInput = input("", InputType.TYPE_CLASS_TEXT);
@@ -445,8 +469,8 @@ public class SettingsActivity extends Activity {
         monthlyRestGroup.addView(monthlyRestCalendarGrid);
         monthlyRestButton = new Button(this); monthlyRestButton.setVisibility(android.view.View.GONE); monthlyRestGroup.addView(monthlyRestButton);
 
-        LinearLayout wageSection = createCollapsibleSection(root, "工资设置", false);
-        TextView wageInfo = text("工资按生效日期保存历史。修改工资不会重算成新工资；历史日期继续使用当时有效的工资。", UI_BODY_SP, false);
+        LinearLayout wageSection = createCollapsibleSection(root, WorkLanguage.text(R.string.wh_text_248), false);
+        TextView wageInfo = text(WorkLanguage.text(R.string.wh_text_249), UI_BODY_SP, false);
         wageInfo.setPadding(0, 0, 0, dp(10));
         wageSection.addView(wageInfo);
 
@@ -454,45 +478,45 @@ public class SettingsActivity extends Activity {
         currentWageCard.setOrientation(LinearLayout.VERTICAL);
         currentWageCard.setPadding(dp(14), dp(12), dp(14), dp(12));
         currentWageCard.setBackground(UiStyle.roundRect(this, UiStyle.CARD_BG, 16, UiStyle.BORDER, 1));
-        currentWageCard.addView(text("当前工资", UI_BODY_SP, false));
-        currentWageText = text("未设置", 20, true);
+        currentWageCard.addView(text(WorkLanguage.text(R.string.wh_text_250), UI_BODY_SP, false));
+        currentWageText = text(WorkLanguage.text(R.string.wh_text_251), 20, true);
         currentWageText.setPadding(0, dp(4), 0, dp(2));
         currentWageCard.addView(currentWageText);
-        TextView currentHint = text("按日期自动匹配最近一次已生效的工资记录", 12, false);
+        TextView currentHint = text(WorkLanguage.text(R.string.wh_text_252), 12, false);
         currentWageCard.addView(currentHint);
         wageSection.addView(currentWageCard);
 
-        Button addWageChange = actionRow("＋  新增工资变更");
+        Button addWageChange = actionRow(WorkLanguage.text(R.string.wh_text_253));
         LinearLayout.LayoutParams addWageParams = new LinearLayout.LayoutParams(-1, dp(UI_ROW_DP));
         addWageParams.topMargin = dp(8);
         wageSection.addView(addWageChange, addWageParams);
         addWageChange.setOnClickListener(v -> showAddWageChangeDialog());
 
-        TextView historyTitle = text("工资历史", 15, true);
+        TextView historyTitle = text(WorkLanguage.text(R.string.wh_text_254), 15, true);
         historyTitle.setPadding(0, dp(14), 0, dp(6));
         wageSection.addView(historyTitle);
         wageHistoryContainer = new LinearLayout(this);
         wageHistoryContainer.setOrientation(LinearLayout.VERTICAL);
         wageSection.addView(wageHistoryContainer);
 
-        LinearLayout backupSection = createCollapsibleSection(root, "数据备份与迁移", false);
-        TextView backupInfo = text("导出会保存全部设置、休息规则、请假原因、手动状态和单日上下班时间。可复制到另一台手机后导入恢复。", UI_BODY_SP, false);
+        LinearLayout backupSection = createCollapsibleSection(root, WorkLanguage.text(R.string.wh_text_255), false);
+        TextView backupInfo = text(WorkLanguage.text(R.string.wh_text_256), UI_BODY_SP, false);
         backupInfo.setPadding(0, 0, 0, dp(8));
         backupSection.addView(backupInfo);
 
-        Button export = actionRow("导出全部数据");
+        Button export = actionRow(WorkLanguage.text(R.string.wh_text_257));
         export.setOnClickListener(v -> exportBackup());
         backupSection.addView(export, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(UI_ROW_DP)));
 
-        Button importButton = actionRow("导入 / 恢复数据");
+        Button importButton = actionRow(WorkLanguage.text(R.string.wh_text_258));
         LinearLayout.LayoutParams importParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(UI_ROW_DP));
         importParams.topMargin = dp(6);
         backupSection.addView(importButton, importParams);
         importButton.setOnClickListener(v -> importBackup());
 
-        TextView warning = text("导入会覆盖本机当前 App 数据；导入前建议先导出一份当前备份。", 13, true);
+        TextView warning = text(WorkLanguage.text(R.string.wh_text_259), 13, true);
         warning.setPadding(0, dp(8), 0, 0);
         backupSection.addView(warning);
 
@@ -501,18 +525,18 @@ public class SettingsActivity extends Activity {
 
     private void confirmClearWorkStartDate() {
         if (workStartDate == null) {
-            Toast.makeText(this, "当前没有设置工作开始日期", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_260), Toast.LENGTH_SHORT).show();
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle("确认清除工作开始日期？")
-                .setMessage("清除后，App 将恢复统计全部历史日期。现有历史记录不会被删除。")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("确认清除", (dialog, which) -> {
+                .setTitle(WorkLanguage.text(R.string.wh_text_261))
+                .setMessage(WorkLanguage.text(R.string.wh_text_262))
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                .setPositiveButton(WorkLanguage.text(R.string.wh_text_263), (dialog, which) -> {
                     workStartDate = null;
                     updateWorkStartDateButton();
                     persistSettings(false, false);
-                    Toast.makeText(this, "工作开始日期已清除", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, WorkLanguage.text(R.string.wh_text_264), Toast.LENGTH_SHORT).show();
                 })
                 .show();
     }
@@ -551,13 +575,13 @@ public class SettingsActivity extends Activity {
 
     private void writeBackup(Uri uri) {
         try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-            if (out == null) throw new IllegalStateException("无法打开目标文件");
+            if (out == null) throw new IllegalStateException(WorkLanguage.text(R.string.wh_text_265));
             JSONObject backup = createBackupJson();
             out.write(backup.toString(2).getBytes(StandardCharsets.UTF_8));
             out.flush();
-            Toast.makeText(this, "数据已导出", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_266), Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(this, "导出失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_267) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -607,31 +631,31 @@ public class SettingsActivity extends Activity {
             validateBackup(backup);
             JSONObject values = backup.getJSONObject("data");
             int count = values.length();
-            String exportedAt = backup.optString("exportedAt", "未知时间");
+            String exportedAt = backup.optString("exportedAt", WorkLanguage.text(R.string.wh_text_268));
 
             new AlertDialog.Builder(this)
-                    .setTitle("确认导入数据？")
-                    .setMessage("备份时间：" + exportedAt
-                            + "\n数据项目：" + count
-                            + "\n\n导入后将覆盖本机当前的工作设置和历史记录。")
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("确认覆盖并导入", (dialog, which) -> applyBackup(values))
+                    .setTitle(WorkLanguage.text(R.string.wh_text_269))
+                    .setMessage(WorkLanguage.text(R.string.wh_text_270) + exportedAt
+                            + WorkLanguage.text(R.string.wh_text_271) + count
+                            + WorkLanguage.text(R.string.wh_text_272))
+                    .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                    .setPositiveButton(WorkLanguage.text(R.string.wh_text_273), (dialog, which) -> applyBackup(values))
                     .show();
         } catch (Exception e) {
-            Toast.makeText(this, "无法导入：备份文件无效或已损坏\n" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_274) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
     private String readText(Uri uri) throws Exception {
         StringBuilder builder = new StringBuilder();
         try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IllegalStateException("无法打开备份文件");
+            if (in == null) throw new IllegalStateException(WorkLanguage.text(R.string.wh_text_275));
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             String line;
             while ((line = reader.readLine()) != null) {
                 builder.append(line).append('\n');
                 if (builder.length() > 5 * 1024 * 1024) {
-                    throw new IllegalArgumentException("备份文件过大");
+                    throw new IllegalArgumentException(WorkLanguage.text(R.string.wh_text_276));
                 }
             }
         }
@@ -640,14 +664,14 @@ public class SettingsActivity extends Activity {
 
     private void validateBackup(JSONObject backup) throws JSONException {
         if (!"WorkHoursApp".equals(backup.optString("app"))) {
-            throw new JSONException("不是 WorkHoursApp 备份文件");
+            throw new JSONException(WorkLanguage.text(R.string.wh_text_277));
         }
         int version = backup.optInt("formatVersion", -1);
         if (version < 1 || version > BACKUP_FORMAT_VERSION) {
-            throw new JSONException("不支持的备份格式版本：" + version);
+            throw new JSONException(WorkLanguage.text(R.string.wh_text_278) + version);
         }
         if (!backup.has("data") || !(backup.get("data") instanceof JSONObject)) {
-            throw new JSONException("缺少数据内容");
+            throw new JSONException(WorkLanguage.text(R.string.wh_text_279));
         }
 
         JSONObject data = backup.getJSONObject("data");
@@ -656,7 +680,7 @@ public class SettingsActivity extends Activity {
             String key = keys.next();
             JSONObject item = data.getJSONObject(key);
             String type = item.getString("type");
-            if (!item.has("value")) throw new JSONException("数据项缺少值：" + key);
+            if (!item.has("value")) throw new JSONException(WorkLanguage.text(R.string.wh_text_280) + key);
             switch (type) {
                 case "string": item.getString("value"); break;
                 case "boolean": item.getBoolean("value"); break;
@@ -664,7 +688,7 @@ public class SettingsActivity extends Activity {
                 case "long": item.getLong("value"); break;
                 case "float": item.getDouble("value"); break;
                 case "stringSet": item.getJSONArray("value"); break;
-                default: throw new JSONException("未知数据类型：" + type);
+                default: throw new JSONException(WorkLanguage.text(R.string.wh_text_281) + type);
             }
         }
     }
@@ -701,11 +725,11 @@ public class SettingsActivity extends Activity {
                         break;
                 }
             }
-            if (!editor.commit()) throw new IllegalStateException("写入本机数据失败");
+            if (!editor.commit()) throw new IllegalStateException(WorkLanguage.text(R.string.wh_text_282));
             loadSettings();
-            Toast.makeText(this, "数据导入完成，可返回主页查看", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_283), Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(this, "导入失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_284) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -750,10 +774,10 @@ public class SettingsActivity extends Activity {
         for (int i=0;i<regions.length;i++) if (regions[i].equals(current)) { selected=i; break; }
         final int[] choice = {selected};
         new AlertDialog.Builder(this)
-                .setTitle("选择新的公共假日国家 / 地区")
+                .setTitle(WorkLanguage.text(R.string.wh_text_285))
                 .setSingleChoiceItems(labels, selected, (dialog, which) -> choice[0] = which)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("下一步", (dialog, which) -> chooseHolidayEffectiveDate(regions[choice[0]]))
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                .setPositiveButton(WorkLanguage.text(R.string.wh_text_286), (dialog, which) -> chooseHolidayEffectiveDate(regions[choice[0]]))
                 .show();
     }
 
@@ -765,7 +789,7 @@ public class SettingsActivity extends Activity {
         }, initial.getYear(), initial.getMonthValue()-1, initial.getDayOfMonth());
         LocalDate ws = getSavedWorkStartDate();
         if (ws != null) picker.getDatePicker().setMinDate(ws.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
-        picker.setTitle("选择生效日期");
+        picker.setTitle(WorkLanguage.text(R.string.wh_text_287));
         picker.show();
     }
 
@@ -788,7 +812,7 @@ public class SettingsActivity extends Activity {
         updateHolidayRegionButton();
         refreshHolidayHistoryUi();
         WorkAlarmManager.forceSync(this);
-        Toast.makeText(this, "公共假日设置已保存，从 " + effective + " 起生效", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, WorkLanguage.text(R.string.wh_text_288) + effective + WorkLanguage.text(R.string.wh_text_289), Toast.LENGTH_LONG).show();
     }
 
     private void refreshHolidayHistoryUi() {
@@ -806,9 +830,9 @@ public class SettingsActivity extends Activity {
             row.setPadding(dp(11),dp(8),dp(8),dp(8)); row.setBackground(UiStyle.roundRect(this,UiStyle.CARD_BG,12,UiStyle.BORDER,1));
             LinearLayout info=new LinearLayout(this); info.setOrientation(LinearLayout.VERTICAL);
             info.addView(text(HolidayCalendar.label(region),14,true));
-            info.addView(text(date+" 起生效",12,false));
+            info.addView(text(date+WorkLanguage.text(R.string.wh_text_289),12,false));
             row.addView(info,new LinearLayout.LayoutParams(0,-2,1f));
-            Button del=new Button(this); del.setText("删除"); del.setTextSize(12); UiStyle.button(this,del,false);
+            Button del=new Button(this); del.setText(WorkLanguage.text(R.string.wh_text_290)); del.setTextSize(12); UiStyle.button(this,del,false);
             del.setOnClickListener(v->confirmDeleteHolidayRule(date));
             row.addView(del,new LinearLayout.LayoutParams(dp(70),dp(40)));
             LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2); rp.bottomMargin=dp(6); holidayHistoryContainer.addView(row,rp);
@@ -817,9 +841,9 @@ public class SettingsActivity extends Activity {
 
     private void confirmDeleteHolidayRule(String date) {
         JSONArray arr=readHolidayHistory();
-        if(arr.length()<=1){Toast.makeText(this,"至少保留一条公共假日历史",Toast.LENGTH_SHORT).show();return;}
-        new AlertDialog.Builder(this).setTitle("删除这条公共假日历史？").setMessage(date+" 起的规则将被删除，之后会使用更早一条有效规则。")
-                .setNegativeButton("取消",null).setPositiveButton("删除",(d,w)->{
+        if(arr.length()<=1){Toast.makeText(this,WorkLanguage.text(R.string.wh_text_291),Toast.LENGTH_SHORT).show();return;}
+        new AlertDialog.Builder(this).setTitle(WorkLanguage.text(R.string.wh_text_292)).setMessage(date+WorkLanguage.text(R.string.wh_text_293))
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024),null).setPositiveButton(WorkLanguage.text(R.string.wh_text_290),(d,w)->{
                     JSONArray out=new JSONArray();
                     for(int i=0;i<arr.length();i++){JSONObject o=arr.optJSONObject(i);if(o!=null&&!date.equals(o.optString("effectiveDate","")))out.put(o);}
                     prefs.edit().putString(HolidayCalendar.HISTORY_KEY,out.toString()).apply();
@@ -828,7 +852,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateHolidayRegionButton() {
-        if (holidayRegionButton != null) holidayRegionButton.setText("当前：" + HolidayCalendar.label(HolidayCalendar.regionForDate(prefs, LocalDate.now())) + "  ›");
+        if (holidayRegionButton != null) holidayRegionButton.setText(WorkLanguage.text(R.string.wh_text_294) + HolidayCalendar.label(HolidayCalendar.regionForDate(prefs, LocalDate.now())) + "  ›");
     }
 
     private void setRestRuleMode(String mode) {
@@ -838,7 +862,7 @@ public class SettingsActivity extends Activity {
         if (monthlyRestGroup != null) monthlyRestGroup.setVisibility(monthly ? android.view.View.VISIBLE : android.view.View.GONE);
         if (weeklyRestModeButton != null) {
             weeklyRestModeButton.setTag(restRuleMode);
-            weeklyRestModeButton.setText((monthly ? "每月固定休息日" : "每周休息日") + "  ›");
+            weeklyRestModeButton.setText((monthly ? WorkLanguage.text(R.string.wh_text_295) : WorkLanguage.text(R.string.wh_text_296)) + "  ›");
         }
         if (monthly && monthlyRestCalendarGrid != null) rebuildMonthlyRestCalendar();
         if (!loadingSettings) persistSettings(false, false);
@@ -871,8 +895,8 @@ public class SettingsActivity extends Activity {
     private void rebuildMonthlyRestCalendar() {
         if (monthlyRestCalendarGrid == null || displayedRestMonth == null) return;
         monthlyRestCalendarGrid.removeAllViews();
-        monthlyRestMonthTitle.setText(displayedRestMonth.getYear() + "年" + displayedRestMonth.getMonthValue() + "月");
-        String[] heads = {"一","二","三","四","五","六","日"};
+        monthlyRestMonthTitle.setText(WorkLanguage.month(displayedRestMonth));
+        String[] heads = {WorkLanguage.text(R.string.wh_text_091),WorkLanguage.text(R.string.wh_text_092),WorkLanguage.text(R.string.wh_text_093),WorkLanguage.text(R.string.wh_text_094),WorkLanguage.text(R.string.wh_text_095),WorkLanguage.text(R.string.wh_text_096),WorkLanguage.text(R.string.wh_text_097)};
         for (int i=0;i<7;i++) {
             TextView h=text(heads[i],13,true); h.setGravity(Gravity.CENTER);
             if (i>=5) h.setTextColor(UiStyle.WEEKEND_TEXT);
@@ -910,7 +934,7 @@ public class SettingsActivity extends Activity {
     private void updateMonthlyRestButton() {
         if (monthlyRestButton == null || monthlyRestInput == null) return;
         String raw = monthlyRestInput.getText().toString().trim();
-        monthlyRestButton.setText(raw.isEmpty() ? "未设置固定日期" : "已选：" + raw);
+        monthlyRestButton.setText(raw.isEmpty() ? WorkLanguage.text(R.string.wh_text_297) : WorkLanguage.text(R.string.wh_text_298) + raw);
     }
 
     private void showMonthlyRestPicker() {
@@ -946,11 +970,11 @@ public class SettingsActivity extends Activity {
             grid.addView(b, gp);
         }
         new AlertDialog.Builder(this)
-                .setTitle("每月固定休息日")
+                .setTitle(WorkLanguage.text(R.string.wh_text_295))
                 .setView(grid)
-                .setNegativeButton("取消", null)
-                .setNeutralButton("清空", (d,w) -> { monthlyRestInput.setText(""); updateMonthlyRestButton(); })
-                .setPositiveButton("确定", (d,w) -> {
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                .setNeutralButton(WorkLanguage.text(R.string.wh_text_299), (d,w) -> { monthlyRestInput.setText(""); updateMonthlyRestButton(); })
+                .setPositiveButton(WorkLanguage.text(R.string.wh_text_025), (d,w) -> {
                     StringBuilder out = new StringBuilder();
                     for (int i=1;i<=31;i++) if (selected[i]) { if (out.length()>0) out.append(", "); out.append(i); }
                     monthlyRestInput.setText(out.toString());
@@ -998,8 +1022,8 @@ public class SettingsActivity extends Activity {
         if(alarmRingtoneButton==null)return;
         String saved=prefs.getString(WorkAlarmOptions.RINGTONE_URI_KEY,"");
         Uri uri=saved==null||saved.isEmpty()?RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM):Uri.parse(saved);
-        try { android.media.Ringtone r=RingtoneManager.getRingtone(this,uri); String title=r==null?"系统默认":r.getTitle(this); alarmRingtoneButton.setText(title + "  ›"); }
-        catch(Exception e){alarmRingtoneButton.setText("系统默认  ›");}
+        try { android.media.Ringtone r=RingtoneManager.getRingtone(this,uri); String title=r==null?WorkLanguage.text(R.string.wh_text_300):r.getTitle(this); alarmRingtoneButton.setText(title + "  ›"); }
+        catch(Exception e){alarmRingtoneButton.setText(WorkLanguage.text(R.string.wh_text_301));}
     }
 
     private void showCompactSingleChoice(String title, String[] labels, int checked, android.content.DialogInterface.OnClickListener listener) {
@@ -1029,7 +1053,7 @@ public class SettingsActivity extends Activity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setView(box)
-                .setNegativeButton("取消", null)
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
                 .create();
         holder[0] = dialog;
         dialog.show();
@@ -1067,8 +1091,8 @@ public class SettingsActivity extends Activity {
         WorkAlarmManager.requestAlarmPermissions(this);
         Intent i=new Intent(this,WorkAlarmRingService.class).setAction(WorkAlarmRingService.ACTION_START);
         i.putExtra(WorkAlarmRingService.EXTRA_SNOOZE_COUNT,0);
-        try { startForegroundService(i); Toast.makeText(this,"测试闹钟已启动",Toast.LENGTH_SHORT).show(); }
-        catch(Exception e){ Toast.makeText(this,"无法启动测试闹钟："+e.getMessage(),Toast.LENGTH_LONG).show(); }
+        try { startForegroundService(i); Toast.makeText(this,WorkLanguage.text(R.string.wh_text_302),Toast.LENGTH_SHORT).show(); }
+        catch(Exception e){ Toast.makeText(this,WorkLanguage.text(R.string.wh_text_303)+e.getMessage(),Toast.LENGTH_LONG).show(); }
     }
 
     private void setAppTheme(String mode) {
@@ -1083,20 +1107,20 @@ public class SettingsActivity extends Activity {
     }
 
     private void chooseThemeMode() {
-        String[] labels = {"跟随系统", "浅色", "深色"};
+        String[] labels = {WorkLanguage.text(R.string.follow_system), WorkLanguage.text(R.string.wh_text_305), WorkLanguage.text(R.string.wh_text_306)};
         String[] values = {AppThemeManager.SYSTEM, AppThemeManager.LIGHT, AppThemeManager.DARK};
         String current = AppThemeManager.mode(this);
         int checked = AppThemeManager.LIGHT.equals(current) ? 1 : AppThemeManager.DARK.equals(current) ? 2 : 0;
-        showCompactSingleChoice("主题模式", labels, checked, (dialog, which) -> {
+        showCompactSingleChoice(WorkLanguage.text(R.string.wh_text_179), labels, checked, (dialog, which) -> {
             dialog.dismiss();
             setAppTheme(values[which]);
         });
     }
 
     private void chooseRestRuleMode() {
-        String[] labels = {"每周休息日", "每月固定休息日"};
+        String[] labels = {WorkLanguage.text(R.string.wh_text_296), WorkLanguage.text(R.string.wh_text_295)};
         int checked = "monthly".equals(restRuleMode) ? 1 : 0;
-        showCompactSingleChoice("休息规则", labels, checked, (dialog, which) -> {
+        showCompactSingleChoice(WorkLanguage.text(R.string.wh_text_236), labels, checked, (dialog, which) -> {
             dialog.dismiss();
             setRestRuleMode(which == 1 ? "monthly" : "weekly");
         });
@@ -1180,13 +1204,13 @@ public class SettingsActivity extends Activity {
         alarmUpdateTimeInput.setText(prefs.getString(WorkAlarmUpdateScheduler.UPDATE_TIME_KEY, "12:00"));
         alarmVibrateCheck.setChecked(prefs.getBoolean(WorkAlarmOptions.VIBRATE_KEY, WorkAlarmOptions.DEFAULT_VIBRATE));
         snoozeEnabledCheck.setChecked(prefs.getBoolean(WorkAlarmOptions.SNOOZE_ENABLED_KEY, WorkAlarmOptions.DEFAULT_SNOOZE_ENABLED));
-        setOptionButton(vibrationPatternButton, prefs.getString(WorkAlarmOptions.VIBRATE_PATTERN_KEY, WorkAlarmOptions.DEFAULT_VIBRATE_PATTERN), new String[]{"普通","强烈","间歇"}, new String[]{"normal","strong","pulse"});
-        setIntOptionButton(fadeButton, prefs.getInt(WorkAlarmOptions.FADE_SECONDS_KEY, WorkAlarmOptions.DEFAULT_FADE_SECONDS), new String[]{"关闭","15 秒","30 秒","60 秒"}, new int[]{0,15,30,60});
-        setIntOptionButton(autoStopButton, prefs.getInt(WorkAlarmOptions.AUTO_STOP_MINUTES_KEY, WorkAlarmOptions.DEFAULT_AUTO_STOP_MINUTES), new String[]{"不自动停止","5 分钟","10 分钟","15 分钟","30 分钟"}, new int[]{0,5,10,15,30});
-        setIntOptionButton(snoozeMinutesButton, prefs.getInt(WorkAlarmOptions.SNOOZE_MINUTES_KEY, WorkAlarmOptions.DEFAULT_SNOOZE_MINUTES), new String[]{"5 分钟","10 分钟","15 分钟","20 分钟"}, new int[]{5,10,15,20});
-        setIntOptionButton(snoozeMaxButton, prefs.getInt(WorkAlarmOptions.SNOOZE_MAX_KEY, WorkAlarmOptions.DEFAULT_SNOOZE_MAX), new String[]{"1 次","2 次","3 次","5 次","不限"}, new int[]{1,2,3,5,99});
-        setOptionButton(alarmKeyActionButton, prefs.getString(WorkAlarmOptions.KEY_ACTION_KEY, WorkAlarmOptions.DEFAULT_KEY_ACTION), new String[]{"稍后提醒","停止闹钟","保持系统音量功能"}, new String[]{"snooze","stop","volume"});
-        setOptionButton(alarmBackActionButton, prefs.getString(WorkAlarmOptions.BACK_ACTION_KEY, WorkAlarmOptions.DEFAULT_BACK_ACTION), new String[]{"稍后提醒","停止闹钟","禁用返回键"}, new String[]{"snooze","stop","none"});
+        setOptionButton(vibrationPatternButton, prefs.getString(WorkAlarmOptions.VIBRATE_PATTERN_KEY, WorkAlarmOptions.DEFAULT_VIBRATE_PATTERN), new String[]{WorkLanguage.text(R.string.wh_text_199),WorkLanguage.text(R.string.wh_text_200),WorkLanguage.text(R.string.wh_text_201)}, new String[]{"normal","strong","pulse"});
+        setIntOptionButton(fadeButton, prefs.getInt(WorkAlarmOptions.FADE_SECONDS_KEY, WorkAlarmOptions.DEFAULT_FADE_SECONDS), new String[]{WorkLanguage.text(R.string.wh_text_203),WorkLanguage.text(R.string.wh_text_204),WorkLanguage.text(R.string.wh_text_205),WorkLanguage.text(R.string.wh_text_206)}, new int[]{0,15,30,60});
+        setIntOptionButton(autoStopButton, prefs.getInt(WorkAlarmOptions.AUTO_STOP_MINUTES_KEY, WorkAlarmOptions.DEFAULT_AUTO_STOP_MINUTES), new String[]{WorkLanguage.text(R.string.wh_text_208),WorkLanguage.text(R.string.wh_text_209),WorkLanguage.text(R.string.wh_text_210),WorkLanguage.text(R.string.wh_text_211),WorkLanguage.text(R.string.wh_text_212)}, new int[]{0,5,10,15,30});
+        setIntOptionButton(snoozeMinutesButton, prefs.getInt(WorkAlarmOptions.SNOOZE_MINUTES_KEY, WorkAlarmOptions.DEFAULT_SNOOZE_MINUTES), new String[]{WorkLanguage.text(R.string.wh_text_209),WorkLanguage.text(R.string.wh_text_210),WorkLanguage.text(R.string.wh_text_211),WorkLanguage.text(R.string.wh_text_215)}, new int[]{5,10,15,20});
+        setIntOptionButton(snoozeMaxButton, prefs.getInt(WorkAlarmOptions.SNOOZE_MAX_KEY, WorkAlarmOptions.DEFAULT_SNOOZE_MAX), new String[]{WorkLanguage.text(R.string.wh_text_217),WorkLanguage.text(R.string.wh_text_218),WorkLanguage.text(R.string.wh_text_219),WorkLanguage.text(R.string.wh_text_220),WorkLanguage.text(R.string.wh_text_221)}, new int[]{1,2,3,5,99});
+        setOptionButton(alarmKeyActionButton, prefs.getString(WorkAlarmOptions.KEY_ACTION_KEY, WorkAlarmOptions.DEFAULT_KEY_ACTION), new String[]{WorkLanguage.text(R.string.wh_text_223),WorkLanguage.text(R.string.wh_text_077),WorkLanguage.text(R.string.wh_text_224)}, new String[]{"snooze","stop","volume"});
+        setOptionButton(alarmBackActionButton, prefs.getString(WorkAlarmOptions.BACK_ACTION_KEY, WorkAlarmOptions.DEFAULT_BACK_ACTION), new String[]{WorkLanguage.text(R.string.wh_text_223),WorkLanguage.text(R.string.wh_text_077),WorkLanguage.text(R.string.wh_text_227)}, new String[]{"snooze","stop","none"});
         updateRingtoneButton();
         alarmTimeGroup.setVisibility(alarmFollowWorkTimeCheck.isChecked()
                 ? android.view.View.GONE : android.view.View.VISIBLE);
@@ -1252,11 +1276,11 @@ public class SettingsActivity extends Activity {
         JSONArray arr = readWageHistory();
         wageHistoryContainer.removeAllViews();
         JSONObject current = findWageRule(LocalDate.now(), arr);
-        if (current == null) currentWageText.setText("未设置");
+        if (current == null) currentWageText.setText(WorkLanguage.text(R.string.wh_text_251));
         else currentWageText.setText(formatWageRule(current));
 
         if (arr.length() == 0) {
-            TextView empty = text("暂无工资记录。点击“新增工资变更”设置第一条工资。", UI_BODY_SP, false);
+            TextView empty = text(WorkLanguage.text(R.string.wh_text_307), UI_BODY_SP, false);
             empty.setPadding(0, dp(4), 0, dp(8));
             wageHistoryContainer.addView(empty);
             return;
@@ -1279,14 +1303,14 @@ public class SettingsActivity extends Activity {
             LinearLayout info = new LinearLayout(this);
             info.setOrientation(LinearLayout.VERTICAL);
             TextView amount = text(formatWageRule(item), 15, true);
-            TextView dateText = text(date + " 起生效", 12, false);
+            TextView dateText = text(date + WorkLanguage.text(R.string.wh_text_289), 12, false);
             dateText.setPadding(0, dp(2), 0, 0);
             info.addView(amount);
             info.addView(dateText);
             row.addView(info, new LinearLayout.LayoutParams(0, -2, 1f));
 
             Button delete = new Button(this);
-            delete.setText("删除");
+            delete.setText(WorkLanguage.text(R.string.wh_text_290));
             delete.setTextSize(13);
             UiStyle.button(this, delete, false);
             delete.setOnClickListener(v -> confirmDeleteWageRule(date));
@@ -1317,8 +1341,8 @@ public class SettingsActivity extends Activity {
         String mode = item.optString("mode", "hourly");
         double amount = item.optDouble("amount", 0d);
         return "monthly".equals(mode)
-                ? String.format(Locale.UK, "£%.2f / 月", amount)
-                : String.format(Locale.UK, "£%.2f / 小时", amount);
+                ? String.format(Locale.UK, WorkLanguage.text(R.string.wh_text_308), amount)
+                : String.format(Locale.UK, WorkLanguage.text(R.string.wh_text_309), amount);
     }
 
     private void showAddWageChangeDialog() {
@@ -1327,7 +1351,7 @@ public class SettingsActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(20), dp(8), dp(20), 0);
 
-        TextView dateLabel = text("生效日期", 14, true);
+        TextView dateLabel = text(WorkLanguage.text(R.string.wh_text_310), 14, true);
         box.addView(dateLabel);
         Button dateButton = new Button(this);
         UiStyle.button(this, dateButton, false);
@@ -1347,37 +1371,37 @@ public class SettingsActivity extends Activity {
         dpv.bottomMargin = dp(12);
         box.addView(dateButton, dpv);
 
-        TextView modeLabel = text("工资类型", 14, true);
+        TextView modeLabel = text(WorkLanguage.text(R.string.wh_text_311), 14, true);
         box.addView(modeLabel);
         RadioGroup modes = new RadioGroup(this);
         modes.setOrientation(RadioGroup.HORIZONTAL);
-        RadioButton hourly = new RadioButton(this); hourly.setText("时薪"); hourly.setChecked(true);
-        RadioButton monthly = new RadioButton(this); monthly.setText("月薪");
+        RadioButton hourly = new RadioButton(this); hourly.setText(WorkLanguage.text(R.string.wh_text_312)); hourly.setChecked(true);
+        RadioButton monthly = new RadioButton(this); monthly.setText(WorkLanguage.text(R.string.wh_text_313));
         modes.addView(hourly, new RadioGroup.LayoutParams(0, -2, 1f));
         modes.addView(monthly, new RadioGroup.LayoutParams(0, -2, 1f));
         box.addView(modes);
 
-        TextView amountLabel = text("金额（£）", 14, true);
+        TextView amountLabel = text(WorkLanguage.text(R.string.wh_text_314), 14, true);
         amountLabel.setPadding(0, dp(8), 0, 0);
         box.addView(amountLabel);
-        EditText amount = input("例如 13.20", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText amount = input(WorkLanguage.text(R.string.wh_text_315), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         box.addView(amount, new LinearLayout.LayoutParams(-1, dp(UI_ACTION_DP)));
 
-        TextView hint = text("同一生效日期只能保留一条记录；如果日期相同，新记录会替换旧记录。", 12, false);
+        TextView hint = text(WorkLanguage.text(R.string.wh_text_316), 12, false);
         hint.setPadding(0, dp(8), 0, 0);
         box.addView(hint);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("新增工资变更")
+                .setTitle(WorkLanguage.text(R.string.wh_text_317))
                 .setView(box)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("保存", null)
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                .setPositiveButton(WorkLanguage.text(R.string.wh_text_151), null)
                 .create();
         dialog.setOnShowListener(x -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             float value;
             try { value = Float.parseFloat(amount.getText().toString().trim()); }
-            catch (Exception e) { amount.setError("请输入正确的工资金额"); return; }
-            if (value < 0f || value > 10000000f) { amount.setError("请输入正确的工资金额"); return; }
+            catch (Exception e) { amount.setError(WorkLanguage.text(R.string.wh_text_318)); return; }
+            if (value < 0f || value > 10000000f) { amount.setError(WorkLanguage.text(R.string.wh_text_318)); return; }
             saveWageRule(effective[0], monthly.isChecked() ? "monthly" : "hourly", value);
             dialog.dismiss();
         }));
@@ -1405,7 +1429,7 @@ public class SettingsActivity extends Activity {
             item.put("amount", amount);
             out.put(item);
         } catch (JSONException e) {
-            Toast.makeText(this, "保存工资记录失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, WorkLanguage.text(R.string.wh_text_319), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -1420,7 +1444,7 @@ public class SettingsActivity extends Activity {
         }
         editor.apply();
         refreshWageHistoryUi();
-        Toast.makeText(this, "工资变更已保存", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, WorkLanguage.text(R.string.wh_text_320), Toast.LENGTH_SHORT).show();
     }
 
     private JSONObject findLatestWageRule(JSONArray arr) {
@@ -1437,10 +1461,10 @@ public class SettingsActivity extends Activity {
 
     private void confirmDeleteWageRule(String effectiveDate) {
         new AlertDialog.Builder(this)
-                .setTitle("删除工资记录？")
-                .setMessage(effectiveDate + " 起的工资记录将被删除，之后的历史工资计算会改用更早的一条记录。")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("删除", (d, w) -> {
+                .setTitle(WorkLanguage.text(R.string.wh_text_321))
+                .setMessage(effectiveDate + WorkLanguage.text(R.string.wh_text_322))
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                .setPositiveButton(WorkLanguage.text(R.string.wh_text_290), (d, w) -> {
                     JSONArray arr = readWageHistory();
                     JSONArray out = new JSONArray();
                     for (int i = 0; i < arr.length(); i++) {
@@ -1475,7 +1499,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateWorkStartDateButton() {
-        workStartDateButton.setText(workStartDate == null ? "未设置（统计全部历史）"
+        workStartDateButton.setText(workStartDate == null ? WorkLanguage.text(R.string.wh_text_323)
                 : workStartDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
     }
 
@@ -1488,19 +1512,19 @@ public class SettingsActivity extends Activity {
 
         int breakMinutes;
         try { breakMinutes = Integer.parseInt(breakInput.getText().toString().trim()); }
-        catch (Exception e) { if (showError) breakInput.setError("请输入正确的分钟数"); return false; }
+        catch (Exception e) { if (showError) breakInput.setError(WorkLanguage.text(R.string.wh_text_324)); return false; }
         String start = normalizeTime(startInput.getText().toString());
         String end = normalizeTime(endInput.getText().toString());
         boolean followWorkTime = alarmFollowWorkTimeCheck.isChecked();
         String alarmTime = normalizeTime(alarmTimeInput.getText().toString());
         if (workAlarmCheck.isChecked() && !followWorkTime && parseTime(alarmTime) == null) {
-            if (showError) alarmTimeInput.setError("请输入 HH:mm，例如 07:30");
+            if (showError) alarmTimeInput.setError(WorkLanguage.text(R.string.wh_text_325));
             return false;
         }
         if (parseTime(alarmTime) == null) alarmTime = "07:30";
         String alarmUpdateTime = normalizeTime(alarmUpdateTimeInput.getText().toString());
         if (workAlarmCheck.isChecked() && parseTime(alarmUpdateTime) == null) {
-            if (showError) alarmUpdateTimeInput.setError("请输入 HH:mm，例如 12:00");
+            if (showError) alarmUpdateTimeInput.setError(WorkLanguage.text(R.string.wh_text_326));
             return false;
         }
         if (parseTime(alarmUpdateTime) == null) alarmUpdateTime = "12:00";
@@ -1542,7 +1566,7 @@ public class SettingsActivity extends Activity {
         loadingSettings = false;
         updateMonthlyRestButton();
         updatePreview(false);
-        if (showToast) Toast.makeText(this, "设置已保存", Toast.LENGTH_SHORT).show();
+        if (showToast) Toast.makeText(this, WorkLanguage.text(R.string.wh_text_327), Toast.LENGTH_SHORT).show();
         return true;
     }
 
@@ -1575,12 +1599,12 @@ public class SettingsActivity extends Activity {
             try {
                 int day = Integer.parseInt(value);
                 if (day < 1 || day > 31) {
-                    if (showError) monthlyRestInput.setError("日期只能是 1～31");
+                    if (showError) monthlyRestInput.setError(WorkLanguage.text(R.string.wh_text_328));
                     return null;
                 }
                 values.add(day);
             } catch (NumberFormatException e) {
-                if (showError) monthlyRestInput.setError("请输入数字日期，例如 5, 15, 28");
+                if (showError) monthlyRestInput.setError(WorkLanguage.text(R.string.wh_text_329));
                 return null;
             }
         }
@@ -1600,29 +1624,29 @@ public class SettingsActivity extends Activity {
     private Float calculate(boolean showError) {
         LocalTime start = parseTime(startInput.getText().toString());
         if (start == null) {
-            if (showError) startInput.setError("请输入 HH:mm，例如 09:00");
+            if (showError) startInput.setError(WorkLanguage.text(R.string.wh_text_330));
             return null;
         }
         LocalTime end = parseTime(endInput.getText().toString());
         if (end == null) {
-            if (showError) endInput.setError("请输入 HH:mm，例如 17:30");
+            if (showError) endInput.setError(WorkLanguage.text(R.string.wh_text_331));
             return null;
         }
         int breakMinutes;
         try { breakMinutes = Integer.parseInt(breakInput.getText().toString().trim()); }
         catch (NumberFormatException e) {
-            if (showError) breakInput.setError("请输入正确的分钟数");
+            if (showError) breakInput.setError(WorkLanguage.text(R.string.wh_text_324));
             return null;
         }
         if (breakMinutes < 0 || breakMinutes >= 24 * 60) {
-            if (showError) breakInput.setError("应在 0～1439 分钟之间");
+            if (showError) breakInput.setError(WorkLanguage.text(R.string.wh_text_332));
             return null;
         }
         long minutes = Duration.between(start, end).toMinutes();
         if (minutes <= 0) minutes += 24 * 60;
         long work = minutes - breakMinutes;
         if (work < 0) {
-            if (showError) breakInput.setError("休息时间不能超过上下班间隔");
+            if (showError) breakInput.setError(WorkLanguage.text(R.string.wh_text_333));
             return null;
         }
         return work / 60f;
@@ -1647,9 +1671,9 @@ public class SettingsActivity extends Activity {
     private String formatDurationHours(float hours) {
         int totalMinutes = Math.round(hours * 60f);
         int h = totalMinutes / 60, m = totalMinutes % 60;
-        if (m == 0) return h + " 小时";
-        if (h == 0) return m + " 分钟";
-        return h + " 小时 " + m + " 分钟";
+        if (m == 0) return h + WorkLanguage.text(R.string.wh_text_173);
+        if (h == 0) return m + WorkLanguage.text(R.string.wh_text_076);
+        return h + WorkLanguage.text(R.string.wh_text_174) + m + WorkLanguage.text(R.string.wh_text_076);
     }
 
     private TextView text(String value, int sp, boolean bold) {

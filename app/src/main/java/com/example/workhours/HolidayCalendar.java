@@ -75,14 +75,14 @@ public final class HolidayCalendar {
     public static String label(String region) {
         if (region == null) region = DEFAULT_REGION;
         switch (region) {
-            case "gb-sc": return "英国－苏格兰";
-            case "gb-ni": return "英国－北爱尔兰";
-            case "us": return "美国－联邦公共假日";
-            case "ca": return "加拿大－联邦公共假日";
-            case "au": return "澳大利亚－全国共同假日";
-            case "none": return "不使用公共假日";
+            case "gb-sc": return WorkLanguage.text(R.string.wh_text_336);
+            case "gb-ni": return WorkLanguage.text(R.string.wh_text_337);
+            case "us": return WorkLanguage.text(R.string.wh_text_338);
+            case "ca": return WorkLanguage.text(R.string.wh_text_339);
+            case "au": return WorkLanguage.text(R.string.wh_text_340);
+            case "none": return WorkLanguage.text(R.string.wh_text_341);
             case "gb-ew":
-            default: return "英国－英格兰和威尔士";
+            default: return WorkLanguage.text(R.string.wh_text_342);
         }
     }
 
@@ -99,27 +99,27 @@ public final class HolidayCalendar {
 
     private static String englandWales(LocalDate date) {
         int y=date.getYear();
-        if(date.equals(observed(LocalDate.of(y,1,1)))) return "元旦";
+        if(date.equals(observed(LocalDate.of(y,1,1)))) return WorkLanguage.text(R.string.wh_text_343);
         LocalDate easter=easterSunday(y);
-        if(date.equals(easter.minusDays(2))) return "耶稣受难日";
-        if(date.equals(easter.plusDays(1))) return "复活节星期一";
-        if(date.equals(LocalDate.of(y,5,1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)))) return "五月初银行假日";
-        if(date.equals(LocalDate.of(y,5,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return "春季银行假日";
-        if(date.equals(LocalDate.of(y,8,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return "夏季银行假日";
+        if(date.equals(easter.minusDays(2))) return WorkLanguage.text(R.string.wh_text_344);
+        if(date.equals(easter.plusDays(1))) return WorkLanguage.text(R.string.wh_text_345);
+        if(date.equals(LocalDate.of(y,5,1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_346);
+        if(date.equals(LocalDate.of(y,5,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_347);
+        if(date.equals(LocalDate.of(y,8,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_348);
         return christmasPair(date, y);
     }
 
     private static String scotland(LocalDate date) {
         int y=date.getYear();
         LocalDate[] newYear = observedPair(LocalDate.of(y,1,1), LocalDate.of(y,1,2));
-        if(date.equals(newYear[0])) return "元旦";
-        if(date.equals(newYear[1])) return "1月2日银行假日";
+        if(date.equals(newYear[0])) return WorkLanguage.text(R.string.wh_text_343);
+        if(date.equals(newYear[1])) return WorkLanguage.text(R.string.wh_text_349);
         LocalDate easter=easterSunday(y);
-        if(date.equals(easter.minusDays(2))) return "耶稣受难日";
-        if(date.equals(LocalDate.of(y,5,1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)))) return "五月初银行假日";
-        if(date.equals(LocalDate.of(y,5,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return "春季银行假日";
-        if(date.equals(LocalDate.of(y,8,1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)))) return "夏季银行假日";
-        if(date.equals(observed(LocalDate.of(y,11,30)))) return "圣安德鲁日";
+        if(date.equals(easter.minusDays(2))) return WorkLanguage.text(R.string.wh_text_344);
+        if(date.equals(LocalDate.of(y,5,1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_346);
+        if(date.equals(LocalDate.of(y,5,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_347);
+        if(date.equals(LocalDate.of(y,8,1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_348);
+        if(date.equals(observed(LocalDate.of(y,11,30)))) return WorkLanguage.text(R.string.wh_text_350);
         return christmasPair(date,y);
     }
 
@@ -127,66 +127,66 @@ public final class HolidayCalendar {
         String base=englandWales(date);
         if(base!=null) return base;
         int y=date.getYear();
-        if(date.equals(observed(LocalDate.of(y,3,17)))) return "圣帕特里克节";
-        if(date.equals(observed(LocalDate.of(y,7,12)))) return "博因河战役纪念日";
+        if(date.equals(observed(LocalDate.of(y,3,17)))) return WorkLanguage.text(R.string.wh_text_351);
+        if(date.equals(observed(LocalDate.of(y,7,12)))) return WorkLanguage.text(R.string.wh_text_352);
         return null;
     }
 
     private static String unitedStates(LocalDate date) {
         int y=date.getYear();
-        if(date.equals(usObserved(LocalDate.of(y,1,1)))) return "元旦";
+        if(date.equals(usObserved(LocalDate.of(y,1,1)))) return WorkLanguage.text(R.string.wh_text_343);
         // A Saturday Jan 1 is federally observed on the previous Dec 31.
         // Check next year's New Year as well so the cross-year observed day is not missed.
-        if(date.equals(usObserved(LocalDate.of(y+1,1,1)))) return "元旦";
-        if(date.equals(nthWeekday(y,1,DayOfWeek.MONDAY,3))) return "马丁·路德·金纪念日";
-        if(date.equals(nthWeekday(y,2,DayOfWeek.MONDAY,3))) return "华盛顿诞辰纪念日";
-        if(date.equals(LocalDate.of(y,5,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return "阵亡将士纪念日";
-        if(date.equals(usObserved(LocalDate.of(y,6,19)))) return "六月节";
-        if(date.equals(usObserved(LocalDate.of(y,7,4)))) return "独立日";
-        if(date.equals(nthWeekday(y,9,DayOfWeek.MONDAY,1))) return "劳动节";
-        if(date.equals(nthWeekday(y,10,DayOfWeek.MONDAY,2))) return "哥伦布日";
-        if(date.equals(usObserved(LocalDate.of(y,11,11)))) return "退伍军人节";
-        if(date.equals(nthWeekday(y,11,DayOfWeek.THURSDAY,4))) return "感恩节";
-        if(date.equals(usObserved(LocalDate.of(y,12,25)))) return "圣诞节";
+        if(date.equals(usObserved(LocalDate.of(y+1,1,1)))) return WorkLanguage.text(R.string.wh_text_343);
+        if(date.equals(nthWeekday(y,1,DayOfWeek.MONDAY,3))) return WorkLanguage.text(R.string.wh_text_353);
+        if(date.equals(nthWeekday(y,2,DayOfWeek.MONDAY,3))) return WorkLanguage.text(R.string.wh_text_354);
+        if(date.equals(LocalDate.of(y,5,31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) return WorkLanguage.text(R.string.wh_text_355);
+        if(date.equals(usObserved(LocalDate.of(y,6,19)))) return WorkLanguage.text(R.string.wh_text_356);
+        if(date.equals(usObserved(LocalDate.of(y,7,4)))) return WorkLanguage.text(R.string.wh_text_357);
+        if(date.equals(nthWeekday(y,9,DayOfWeek.MONDAY,1))) return WorkLanguage.text(R.string.wh_text_358);
+        if(date.equals(nthWeekday(y,10,DayOfWeek.MONDAY,2))) return WorkLanguage.text(R.string.wh_text_359);
+        if(date.equals(usObserved(LocalDate.of(y,11,11)))) return WorkLanguage.text(R.string.wh_text_360);
+        if(date.equals(nthWeekday(y,11,DayOfWeek.THURSDAY,4))) return WorkLanguage.text(R.string.wh_text_361);
+        if(date.equals(usObserved(LocalDate.of(y,12,25)))) return WorkLanguage.text(R.string.wh_text_362);
         return null;
     }
 
     private static String canada(LocalDate date) {
         int y=date.getYear();
-        if(date.equals(observed(LocalDate.of(y,1,1)))) return "元旦";
+        if(date.equals(observed(LocalDate.of(y,1,1)))) return WorkLanguage.text(R.string.wh_text_343);
         LocalDate easter=easterSunday(y);
-        if(date.equals(easter.minusDays(2))) return "耶稣受难日";
+        if(date.equals(easter.minusDays(2))) return WorkLanguage.text(R.string.wh_text_344);
         LocalDate victoria=LocalDate.of(y,5,24).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        if(date.equals(victoria)) return "维多利亚日";
-        if(date.equals(observed(LocalDate.of(y,7,1)))) return "加拿大日";
-        if(date.equals(nthWeekday(y,9,DayOfWeek.MONDAY,1))) return "劳动节";
-        if(date.equals(observed(LocalDate.of(y,9,30)))) return "全国真相与和解日";
-        if(date.equals(nthWeekday(y,10,DayOfWeek.MONDAY,2))) return "感恩节";
-        if(date.equals(observed(LocalDate.of(y,11,11)))) return "国殇纪念日";
+        if(date.equals(victoria)) return WorkLanguage.text(R.string.wh_text_363);
+        if(date.equals(observed(LocalDate.of(y,7,1)))) return WorkLanguage.text(R.string.wh_text_364);
+        if(date.equals(nthWeekday(y,9,DayOfWeek.MONDAY,1))) return WorkLanguage.text(R.string.wh_text_358);
+        if(date.equals(observed(LocalDate.of(y,9,30)))) return WorkLanguage.text(R.string.wh_text_365);
+        if(date.equals(nthWeekday(y,10,DayOfWeek.MONDAY,2))) return WorkLanguage.text(R.string.wh_text_361);
+        if(date.equals(observed(LocalDate.of(y,11,11)))) return WorkLanguage.text(R.string.wh_text_366);
         LocalDate[] xmas=observedPair(LocalDate.of(y,12,25),LocalDate.of(y,12,26));
-        if(date.equals(xmas[0])) return "圣诞节";
-        if(date.equals(xmas[1])) return "节礼日";
+        if(date.equals(xmas[0])) return WorkLanguage.text(R.string.wh_text_362);
+        if(date.equals(xmas[1])) return WorkLanguage.text(R.string.wh_text_367);
         return null;
     }
 
     private static String australia(LocalDate date) {
         int y=date.getYear();
-        if(date.equals(observed(LocalDate.of(y,1,1)))) return "元旦";
-        if(date.equals(observed(LocalDate.of(y,1,26)))) return "澳大利亚日";
+        if(date.equals(observed(LocalDate.of(y,1,1)))) return WorkLanguage.text(R.string.wh_text_343);
+        if(date.equals(observed(LocalDate.of(y,1,26)))) return WorkLanguage.text(R.string.wh_text_368);
         LocalDate easter=easterSunday(y);
-        if(date.equals(easter.minusDays(2))) return "耶稣受难日";
-        if(date.equals(easter.plusDays(1))) return "复活节星期一";
-        if(date.equals(LocalDate.of(y,4,25))) return "澳新军团日";
+        if(date.equals(easter.minusDays(2))) return WorkLanguage.text(R.string.wh_text_344);
+        if(date.equals(easter.plusDays(1))) return WorkLanguage.text(R.string.wh_text_345);
+        if(date.equals(LocalDate.of(y,4,25))) return WorkLanguage.text(R.string.wh_text_369);
         LocalDate[] xmas=observedPair(LocalDate.of(y,12,25),LocalDate.of(y,12,26));
-        if(date.equals(xmas[0])) return "圣诞节";
-        if(date.equals(xmas[1])) return "节礼日";
+        if(date.equals(xmas[0])) return WorkLanguage.text(R.string.wh_text_362);
+        if(date.equals(xmas[1])) return WorkLanguage.text(R.string.wh_text_367);
         return null;
     }
 
     private static String christmasPair(LocalDate date,int y){
         LocalDate[] pair=observedPair(LocalDate.of(y,12,25),LocalDate.of(y,12,26));
-        if(date.equals(pair[0])) return "圣诞节";
-        if(date.equals(pair[1])) return "节礼日";
+        if(date.equals(pair[0])) return WorkLanguage.text(R.string.wh_text_362);
+        if(date.equals(pair[1])) return WorkLanguage.text(R.string.wh_text_367);
         return null;
     }
 

@@ -59,8 +59,8 @@ final class AppThemeManager {
     }
 
     static String label(String mode) {
-        if (DARK.equals(mode)) return "深色";
-        if (LIGHT.equals(mode)) return "浅色";
-        return "跟随系统";
+        if (DARK.equals(mode)) return WorkLanguage.text(R.string.wh_text_306);
+        if (LIGHT.equals(mode)) return WorkLanguage.text(R.string.wh_text_305);
+        return WorkLanguage.text(R.string.follow_system);
     }
 }

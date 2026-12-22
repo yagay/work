@@ -19,7 +19,7 @@ import java.time.format.DateTimeParseException;
  * Keeping WagePanel as the only calculator prevents the standalone and embedded
  * wage screens from drifting apart.
  */
-public class WageActivity extends Activity {
+public class WageActivity extends LocalizedActivity {
     private static final String PREFS = "work_hours_prefs";
     private static final String WORK_START_DATE_KEY = "work_start_date";
 
@@ -73,7 +73,7 @@ public class WageActivity extends Activity {
         top.addView(back, new LinearLayout.LayoutParams(dp(58), dp(48)));
 
         TextView title = new TextView(this);
-        title.setText("工资统计");
+        title.setText(WorkLanguage.text(R.string.wage_title));
         title.setTextSize(25);
         title.setTextColor(UiStyle.TEXT);
         title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
@@ -132,7 +132,7 @@ public class WageActivity extends Activity {
     private void applyDisplayedMonth() {
         if (displayedMonth == null) displayedMonth = YearMonth.now();
         if (monthTitle != null) {
-            monthTitle.setText(displayedMonth.getYear() + "年" + displayedMonth.getMonthValue() + "月");
+            monthTitle.setText(WorkLanguage.month(displayedMonth));
         }
         YearMonth first = firstAllowedMonth();
         if (previousMonthButton != null) {

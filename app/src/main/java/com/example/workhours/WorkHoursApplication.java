@@ -59,25 +59,19 @@ public class WorkHoursApplication extends Application {
      * All displays of these four statistics go through this single rule.
      * To change their layout/style in the future, change this block only.
      */
-    private static final Pattern WORK_COUNT_PATTERN =
-            Pattern.compile("工作\\s*[:：]?\\s*(\\d+)天");
-    private static final Pattern LEAVE_COUNT_PATTERN =
-            Pattern.compile("请假\\s*[:：]?\\s*(\\d+)天");
-    private static final Pattern HOLIDAY_COUNT_PATTERN =
-            Pattern.compile("公共假日\\s*[:：]?\\s*(\\d+)天");
-    private static final Pattern REST_COUNT_PATTERN =
-            Pattern.compile("休息\\s*[:：]?\\s*(\\d+)天");
+    private static Pattern WORK_COUNT_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_374); }
+    private static Pattern LEAVE_COUNT_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_375); }
+    private static Pattern HOLIDAY_COUNT_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_376); }
+    private static Pattern REST_COUNT_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_377); }
 
-    private static final Pattern LEAVE_STYLE_PATTERN =
-            Pattern.compile("请假\\s*[:：]?\\s*\\d+天");
-    private static final Pattern DEDUCT_PATTERN =
-            Pattern.compile("(?:已扣|扣工资)(?:\\s*[:：]?\\s*-?£?[0-9.,]+|\\s*[:：]?\\s*\\d+天)?");
-    private static final Pattern OVERTIME_PATTERN =
-            Pattern.compile("加班(?:\\s*[:：]?\\s*[^\\n｜）)]*)?");
+    private static Pattern LEAVE_STYLE_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_378); }
+    private static Pattern DEDUCT_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_379); }
+    private static Pattern OVERTIME_PATTERN() { return WorkLanguage.pattern(R.string.wh_text_380); }
 
     @Override
     public void onCreate() {
         super.onCreate();
+        WorkLanguage.init(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityPostCreated(Activity activity, Bundle savedInstanceState) {
@@ -168,12 +162,12 @@ public class WorkHoursApplication extends Application {
 
     private boolean needsGlobalFormatting(String text) {
         if (text == null || text.isEmpty()) return false;
-        return WORK_COUNT_PATTERN.matcher(text).find()
-                || LEAVE_COUNT_PATTERN.matcher(text).find()
-                || HOLIDAY_COUNT_PATTERN.matcher(text).find()
-                || REST_COUNT_PATTERN.matcher(text).find()
-                || DEDUCT_PATTERN.matcher(text).find()
-                || OVERTIME_PATTERN.matcher(text).find();
+        return WORK_COUNT_PATTERN().matcher(text).find()
+                || LEAVE_COUNT_PATTERN().matcher(text).find()
+                || HOLIDAY_COUNT_PATTERN().matcher(text).find()
+                || REST_COUNT_PATTERN().matcher(text).find()
+                || DEDUCT_PATTERN().matcher(text).find()
+                || OVERTIME_PATTERN().matcher(text).find();
     }
 
     private void applyGlobalTextFormatting(TextView view, String source) {
@@ -186,10 +180,10 @@ public class WorkHoursApplication extends Application {
      * 工作 x天 ｜ 请假 x天 ｜ 公共假日 x天 ｜ 休息 x天
      */
     private String normalizeFourStatusStats(String text) {
-        Matcher work = WORK_COUNT_PATTERN.matcher(text);
-        Matcher leave = LEAVE_COUNT_PATTERN.matcher(text);
-        Matcher holiday = HOLIDAY_COUNT_PATTERN.matcher(text);
-        Matcher rest = REST_COUNT_PATTERN.matcher(text);
+        Matcher work = WORK_COUNT_PATTERN().matcher(text);
+        Matcher leave = LEAVE_COUNT_PATTERN().matcher(text);
+        Matcher holiday = HOLIDAY_COUNT_PATTERN().matcher(text);
+        Matcher rest = REST_COUNT_PATTERN().matcher(text);
         if (!work.find() || !leave.find() || !holiday.find() || !rest.find()) return text;
 
         int start = Math.min(Math.min(work.start(), leave.start()),
@@ -197,16 +191,16 @@ public class WorkHoursApplication extends Application {
         int end = Math.max(Math.max(work.end(), leave.end()),
                 Math.max(holiday.end(), rest.end()));
 
-        String replacement = "工作 " + work.group(1) + "天 ｜ 请假 " + leave.group(1) + "天"
-                + " ｜ 公共假日 " + holiday.group(1) + "天 ｜ 休息 " + rest.group(1) + "天";
+        String replacement = WorkLanguage.text(R.string.wh_text_370) + work.group(1) + WorkLanguage.text(R.string.wh_text_381) + leave.group(1) + WorkLanguage.text(R.string.wh_text_037)
+                + WorkLanguage.text(R.string.wh_text_382) + holiday.group(1) + WorkLanguage.text(R.string.wh_text_383) + rest.group(1) + WorkLanguage.text(R.string.wh_text_037);
         return text.substring(0, start) + replacement + text.substring(end);
     }
 
     private SpannableString colorizeSummary(String text) {
         SpannableString span = new SpannableString(text == null ? "" : text);
-        applyPattern(span, LEAVE_STYLE_PATTERN, ALERT_COLOR);
-        applyPattern(span, DEDUCT_PATTERN, ALERT_COLOR);
-        applyPattern(span, OVERTIME_PATTERN, OVERTIME_COLOR);
+        applyPattern(span, LEAVE_STYLE_PATTERN(), ALERT_COLOR);
+        applyPattern(span, DEDUCT_PATTERN(), ALERT_COLOR);
+        applyPattern(span, OVERTIME_PATTERN(), OVERTIME_COLOR);
         return span;
     }
 
@@ -271,8 +265,8 @@ public class WorkHoursApplication extends Application {
             monthPicker.setMinValue(1);
             monthPicker.setMaxValue(12);
             monthPicker.setDisplayedValues(new String[]{
-                    "1月", "2月", "3月", "4月", "5月", "6月",
-                    "7月", "8月", "9月", "10月", "11月", "12月"
+                    WorkLanguage.text(R.string.wh_text_011), WorkLanguage.text(R.string.wh_text_012), WorkLanguage.text(R.string.wh_text_013), WorkLanguage.text(R.string.wh_text_014), WorkLanguage.text(R.string.wh_text_015), WorkLanguage.text(R.string.wh_text_016),
+                    WorkLanguage.text(R.string.wh_text_017), WorkLanguage.text(R.string.wh_text_018), WorkLanguage.text(R.string.wh_text_019), WorkLanguage.text(R.string.wh_text_020), WorkLanguage.text(R.string.wh_text_021), WorkLanguage.text(R.string.wh_text_022)
             });
             monthPicker.setValue(current.getMonthValue());
             monthPicker.setWrapSelectorWheel(true);
@@ -283,10 +277,10 @@ public class WorkHoursApplication extends Application {
                     new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             new AlertDialog.Builder(activity)
-                    .setTitle("选择月份")
+                    .setTitle(WorkLanguage.text(R.string.wh_text_023))
                     .setView(row)
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("确定", (dialog, which) -> {
+                    .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                    .setPositiveButton(WorkLanguage.text(R.string.wh_text_025), (dialog, which) -> {
                         YearMonth selected = YearMonth.of(
                                 yearPicker.getValue(), monthPicker.getValue());
                         if (selected.isAfter(now)) selected = now;
@@ -316,7 +310,7 @@ public class WorkHoursApplication extends Application {
                 updateWeekTitle(activity);
             }, current.getYear(), current.getMonthValue() - 1, current.getDayOfMonth());
 
-            dialog.setTitle("选择任意一天，查看所在星期");
+            dialog.setTitle(WorkLanguage.text(R.string.wh_text_384));
             dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
             if (workStart != null) {
                 dialog.getDatePicker().setMinDate(workStart
@@ -336,8 +330,8 @@ public class WorkHoursApplication extends Application {
             WeekFields iso = WeekFields.ISO;
             int week = weekStart.get(iso.weekOfWeekBasedYear());
             int weekYear = weekStart.get(iso.weekBasedYear());
-            DateTimeFormatter f = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
-            String value = weekYear + "年第" + week + "周（"
+            DateTimeFormatter f = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_041), WorkLanguage.locale());
+            String value = weekYear + WorkLanguage.text(R.string.wh_text_385) + week + WorkLanguage.text(R.string.wh_text_386)
                     + weekStart.format(f) + "–" + weekEnd.format(f) + "）";
             if (!value.contentEquals(weekTitle.getText())) weekTitle.setText(value);
         } catch (Exception ignored) { }

@@ -1,4 +1,4 @@
-# 上班总时间 WorkHoursApp v1.18
+# 上班总时间 WorkHoursApp v1.30
 
 一个简单的离线 Android 工时和工资统计 App。
 
@@ -77,3 +77,11 @@
 - 所有数据默认保存在本机 SharedPreferences。
 - 支持手动导出 / 导入完整备份进行迁移。
 - 不需要网络权限或存储权限。
+
+
+## 多语言
+- 设置 → 外观主题 → 应用语言：跟随系统（默认）、简体中文、繁體中文、English (UK)。
+- 语言选择由 YCommon 0.10.0 的 YLocaleManager 持久化；界面自动重建。英文使用英国日期格式，工资仍为 GBP，假日地区和历史数据不随语言改变。
+- 默认资源为英国英语，中文使用 Hans/Hant 资源。未支持的系统语言回退到英语。
+- YCommon 固定提交 `9400735753aa102bc7c445c9f2e3961b73883468`，CI 只发布其 core SDK 到本地 Maven 仓库。手动构建请先在该提交的 YCommon 执行 `gradle -p common-build -PycommonBaseOnly=true :core:publishAllPublicationsToSdkLocalRepository`，再运行 `gradle -PycommonRepository=/absolute/path/to/YCommon/common-build/build/sdk-repository :app:assembleDebug`。
+- 语言切换不改动数据键；系统中已经显示的通知文字在下次通知更新时刷新。

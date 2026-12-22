@@ -136,10 +136,10 @@ public class WagePanel extends LinearLayout {
         LinearLayout root = this;
         root.setPadding(0, dp(8), 0, dp(28));
 
-        TextView statsTitle = text("工资详情", 19, true);
+        TextView statsTitle = text(WorkLanguage.text(R.string.wh_text_000), 19, true);
         statsTitle.setPadding(0, dp(14), 0, dp(4));
         root.addView(statsTitle);
-        TextView statsInfo = text("工资规则请在设置页面修改。", 13, false);
+        TextView statsInfo = text(WorkLanguage.text(R.string.wh_text_001), 13, false);
         statsInfo.setPadding(0, 0, 0, dp(4));
         root.addView(statsInfo);
 
@@ -147,9 +147,9 @@ public class WagePanel extends LinearLayout {
         LinearLayout.LayoutParams viewTabsParams = new LinearLayout.LayoutParams(-1, dp(46));
         viewTabsParams.topMargin = dp(18);
         root.addView(viewTabs, viewTabsParams);
-        weekTabButton = button("星期");
-        dayTabButton = button("日期");
-        monthTabButton = button("月");
+        weekTabButton = button(WorkLanguage.text(R.string.wh_text_002));
+        dayTabButton = button(WorkLanguage.text(R.string.wh_text_003));
+        monthTabButton = button(WorkLanguage.text(R.string.wh_text_004));
         viewTabs.addView(weekTabButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
         LinearLayout.LayoutParams middleTabParams = new LinearLayout.LayoutParams(0, dp(46), 1f);
         middleTabParams.leftMargin = dp(6);
@@ -165,7 +165,7 @@ public class WagePanel extends LinearLayout {
         root.addView(dayContent);
         root.addView(monthContent);
 
-        TextView weekSection = text("按星期查看工资", 19, true);
+        TextView weekSection = text(WorkLanguage.text(R.string.wh_text_005), 19, true);
         weekSection.setPadding(0, dp(18), 0, dp(8));
         weekContent.addView(weekSection);
         LinearLayout weekNav = horizontal();
@@ -195,7 +195,7 @@ public class WagePanel extends LinearLayout {
         weekDetails = vertical();
         weekCard.addView(weekDetails);
 
-        TextView daySection = text("按日期范围查看工资", 19, true);
+        TextView daySection = text(WorkLanguage.text(R.string.wh_text_006), 19, true);
         daySection.setPadding(0, dp(18), 0, dp(8));
         dayContent.addView(daySection);
         LinearLayout rangeRow = horizontal();
@@ -204,7 +204,7 @@ public class WagePanel extends LinearLayout {
         rangeStartButton = button("");
         rangeStartButton.setOnClickListener(v -> chooseRangeDate(true));
         rangeRow.addView(rangeStartButton, new LinearLayout.LayoutParams(0, dp(50), 1f));
-        TextView rangeTo = text(" 至 ", 15, true);
+        TextView rangeTo = text(WorkLanguage.text(R.string.wh_text_007), 15, true);
         rangeTo.setGravity(Gravity.CENTER);
         rangeRow.addView(rangeTo, new LinearLayout.LayoutParams(dp(42), dp(50)));
         rangeEndButton = button("");
@@ -218,14 +218,14 @@ public class WagePanel extends LinearLayout {
         dayCard.addView(daySummary);
         dayDetails = vertical();
         dayCard.addView(dayDetails);
-        TextView dayHint = text("扣工资请回到工时统计后点击对应日期修改。", 13, false);
+        TextView dayHint = text(WorkLanguage.text(R.string.wh_text_008), 13, false);
         dayHint.setPadding(0, dp(10), 0, 0);
         dayCard.addView(dayHint);
 
-        TextView monthSection = text("按月查看工资详情", 19, true);
+        TextView monthSection = text(WorkLanguage.text(R.string.wh_text_009), 19, true);
         monthSection.setPadding(0, dp(18), 0, dp(8));
         monthContent.addView(monthSection);
-        TextView monthHint = text("使用上方月份选择器切换月份。", 13, false);
+        TextView monthHint = text(WorkLanguage.text(R.string.wh_text_010), 13, false);
         monthHint.setPadding(0, 0, 0, dp(8));
         monthContent.addView(monthHint);
         LinearLayout monthCard = card();
@@ -273,26 +273,26 @@ public class WagePanel extends LinearLayout {
         NumberPicker monthPicker = new NumberPicker(host);
         monthPicker.setMinValue(1);
         monthPicker.setMaxValue(12);
-        monthPicker.setDisplayedValues(new String[]{"1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"});
+        monthPicker.setDisplayedValues(new String[]{WorkLanguage.text(R.string.wh_text_011),WorkLanguage.text(R.string.wh_text_012),WorkLanguage.text(R.string.wh_text_013),WorkLanguage.text(R.string.wh_text_014),WorkLanguage.text(R.string.wh_text_015),WorkLanguage.text(R.string.wh_text_016),WorkLanguage.text(R.string.wh_text_017),WorkLanguage.text(R.string.wh_text_018),WorkLanguage.text(R.string.wh_text_019),WorkLanguage.text(R.string.wh_text_020),WorkLanguage.text(R.string.wh_text_021),WorkLanguage.text(R.string.wh_text_022)});
         monthPicker.setValue(displayedMonth.getMonthValue());
         box.addView(monthPicker, new LinearLayout.LayoutParams(0, -2, 1f));
 
         AlertDialog dialog = new AlertDialog.Builder(host)
-                .setTitle("选择月份")
+                .setTitle(WorkLanguage.text(R.string.wh_text_023))
                 .setView(box)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("确定", null)
+                .setNegativeButton(WorkLanguage.text(R.string.wh_text_024), null)
+                .setPositiveButton(WorkLanguage.text(R.string.wh_text_025), null)
                 .create();
         dialog.setOnShowListener(x -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             YearMonth picked = YearMonth.of(yearPicker.getValue(), monthPicker.getValue());
             YearMonth now = YearMonth.now();
             YearMonth first = ws == null ? null : YearMonth.from(ws);
             if (picked.isAfter(now)) {
-                Toast.makeText(host, "不能选择未来月份", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, WorkLanguage.text(R.string.wh_text_026), Toast.LENGTH_SHORT).show();
                 return;
             }
             if (first != null && picked.isBefore(first)) {
-                Toast.makeText(host, "不能早于工作开始月份", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, WorkLanguage.text(R.string.wh_text_027), Toast.LENGTH_SHORT).show();
                 return;
             }
             displayedMonth = picked;
@@ -326,7 +326,7 @@ public class WagePanel extends LinearLayout {
         if (deductCheck.isChecked()) e.putBoolean(deductKey(selectedDate), true);
         else e.remove(deductKey(selectedDate));
         e.apply();
-        Toast.makeText(host, "扣工资设置已保存", Toast.LENGTH_SHORT).show();
+        Toast.makeText(host, WorkLanguage.text(R.string.wh_text_028), Toast.LENGTH_SHORT).show();
         refreshAll();
     }
 
@@ -365,13 +365,13 @@ public class WagePanel extends LinearLayout {
         if (rangeStartDate.isAfter(rangeEndDate)) rangeEndDate = rangeStartDate;
 
         DateTimeFormatter buttonFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        rangeStartButton.setText("开始\n" + rangeStartDate.format(buttonFormat));
-        rangeEndButton.setText("结束\n" + rangeEndDate.format(buttonFormat));
+        rangeStartButton.setText(WorkLanguage.text(R.string.wh_text_029) + rangeStartDate.format(buttonFormat));
+        rangeEndButton.setText(WorkLanguage.text(R.string.wh_text_030) + rangeEndDate.format(buttonFormat));
         dayDetails.removeAllViews();
 
         float hours = 0f, wage = 0f, deduction = 0f;
         int workDays = 0, deductionDays = 0;
-        DateTimeFormatter rowFormat = DateTimeFormatter.ofPattern("M月d日 E", Locale.CHINA);
+        DateTimeFormatter rowFormat = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_031), WorkLanguage.locale());
         for (LocalDate d = rangeStartDate; !d.isAfter(rangeEndDate); d = d.plusDays(1)) {
             float h = getHours(d);
             float before = getWageBeforeDeduction(d);
@@ -383,17 +383,17 @@ public class WagePanel extends LinearLayout {
             if (h > 0 || before > 0 || isDeducted(d) || isLeave(d) || isBankHoliday(d) || isManualRest(d)) {
                 TextView row = text(d.format(rowFormat) + " ｜ " + getDayStatus(d)
                         + " ｜ " + formatHours(h) + " ｜ " + money(after)
-                        + (isDeducted(d) ? " ｜ 已扣工资" : ""), 13, isDeducted(d));
+                        + (isDeducted(d) ? WorkLanguage.text(R.string.wh_text_032) : ""), 13, isDeducted(d));
                 row.setPadding(0, dp(4), 0, dp(4));
                 dayDetails.addView(row);
             }
         }
         long days = java.time.temporal.ChronoUnit.DAYS.between(rangeStartDate, rangeEndDate) + 1;
-        daySummary.setText("日期范围：" + rangeStartDate.format(buttonFormat) + " 至 " + rangeEndDate.format(buttonFormat)
-                + "（" + days + "天）"
-                + "\n总工时：" + formatHours(hours) + " ｜ 工作：" + workDays + "天"
-                + "\n总工资：" + money(wage) + " ｜ 已扣：" + money(deduction)
-                + " ｜ 扣工资：" + deductionDays + "天");
+        daySummary.setText(WorkLanguage.text(R.string.wh_text_033) + rangeStartDate.format(buttonFormat) + WorkLanguage.text(R.string.wh_text_007) + rangeEndDate.format(buttonFormat)
+                + "（" + days + WorkLanguage.text(R.string.wh_text_034)
+                + WorkLanguage.text(R.string.wh_text_035) + formatHours(hours) + WorkLanguage.text(R.string.wh_text_036) + workDays + WorkLanguage.text(R.string.wh_text_037)
+                + WorkLanguage.text(R.string.wh_text_038) + money(wage) + WorkLanguage.text(R.string.wh_text_039) + money(deduction)
+                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037));
     }
 
     private void refreshWeek() {
@@ -409,16 +409,16 @@ public class WagePanel extends LinearLayout {
         LocalDate effectiveStart = displayedWeekStart;
         if (ws != null && effectiveStart.isBefore(ws)) effectiveStart = ws;
         LocalDate effectiveEnd = end.isAfter(today) ? today : end;
-        DateTimeFormatter f = DateTimeFormatter.ofPattern("M月d日");
-        weekTitle.setText(displayedWeekStart.format(f) + " - " + end.format(f) + "\n点击选择星期");
+        DateTimeFormatter f = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_041), WorkLanguage.locale());
+        weekTitle.setText(displayedWeekStart.format(f) + " - " + end.format(f) + WorkLanguage.text(R.string.wh_text_042));
         weekDetails.removeAllViews();
         if (effectiveStart.isAfter(effectiveEnd)) {
-            weekSummary.setText("本周尚未开始工作");
+            weekSummary.setText(WorkLanguage.text(R.string.wh_text_043));
             return;
         }
         float wage = 0f, deduction = 0f, hours = 0f;
         int deductionDays = 0;
-        DateTimeFormatter df = DateTimeFormatter.ofPattern("M月d日 E", Locale.CHINA);
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_031), WorkLanguage.locale());
         for (LocalDate d = effectiveStart; !d.isAfter(effectiveEnd); d = d.plusDays(1)) {
             float h = getHours(d);
             float before = getWageBeforeDeduction(d);
@@ -428,14 +428,14 @@ public class WagePanel extends LinearLayout {
             if (isDeducted(d)) { deduction += before; deductionDays++; }
             TextView row = text(d.format(df) + " ｜ " + getDayStatus(d)
                     + " ｜ " + formatHours(h) + " ｜ " + money(after)
-                    + (isDeducted(d) ? " ｜ 已扣工资" : ""), 13, isDeducted(d));
+                    + (isDeducted(d) ? WorkLanguage.text(R.string.wh_text_032) : ""), 13, isDeducted(d));
             row.setPadding(0, dp(4), 0, dp(4));
             weekDetails.addView(row);
         }
-        weekSummary.setText("本周工时：" + formatHours(hours)
-                + "\n本周工资：" + money(wage)
-                + " ｜ 扣工资：" + money(deduction)
-                + " ｜ 扣工资天数：" + deductionDays + "天");
+        weekSummary.setText(WorkLanguage.text(R.string.wh_text_044) + formatHours(hours)
+                + WorkLanguage.text(R.string.wh_text_045) + money(wage)
+                + WorkLanguage.text(R.string.wh_text_040) + money(deduction)
+                + WorkLanguage.text(R.string.wh_text_046) + deductionDays + WorkLanguage.text(R.string.wh_text_037));
     }
 
     private void refreshMonth() {
@@ -450,12 +450,12 @@ public class WagePanel extends LinearLayout {
         LocalDate end = displayedMonth.equals(now) ? LocalDate.now() : displayedMonth.atEndOfMonth();
         monthDetails.removeAllViews();
         if (start.isAfter(end)) {
-            monthSummary.setText("本月尚未开始工作");
+            monthSummary.setText(WorkLanguage.text(R.string.wh_text_047));
             return;
         }
         float wage = 0f, deduction = 0f, hours = 0f;
         int workDays = 0, deductionDays = 0;
-        DateTimeFormatter df = DateTimeFormatter.ofPattern("M月d日 E", Locale.CHINA);
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_031), WorkLanguage.locale());
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             float h = getHours(d);
             float before = getWageBeforeDeduction(d);
@@ -467,17 +467,17 @@ public class WagePanel extends LinearLayout {
             if (h > 0 || before > 0 || isDeducted(d) || isLeave(d) || isBankHoliday(d)) {
                 TextView row = text(d.format(df) + " ｜ " + getDayStatus(d)
                         + " ｜ " + formatHours(h) + " ｜ " + money(after)
-                        + (isDeducted(d) ? " ｜ 已扣工资" : ""), 13, isDeducted(d));
+                        + (isDeducted(d) ? WorkLanguage.text(R.string.wh_text_032) : ""), 13, isDeducted(d));
                 row.setPadding(0, dp(4), 0, dp(4));
                 monthDetails.addView(row);
             }
         }
-        String modeText = isMonthlyMode() ? "月薪模式" : "时薪模式";
+        String modeText = isMonthlyMode() ? WorkLanguage.text(R.string.wh_text_048) : WorkLanguage.text(R.string.wh_text_049);
         monthSummary.setText(modeText
-                + "\n本月工时：" + formatHours(hours) + " ｜ 工作：" + workDays + "天"
-                + "\n本月工资：" + money(wage)
-                + " ｜ 已扣：" + money(deduction)
-                + " ｜ 扣工资：" + deductionDays + "天");
+                + WorkLanguage.text(R.string.wh_text_050) + formatHours(hours) + WorkLanguage.text(R.string.wh_text_036) + workDays + WorkLanguage.text(R.string.wh_text_037)
+                + WorkLanguage.text(R.string.wh_text_051) + money(wage)
+                + WorkLanguage.text(R.string.wh_text_039) + money(deduction)
+                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037));
     }
 
     private float getWageForDate(LocalDate date) {
@@ -578,12 +578,12 @@ public class WagePanel extends LinearLayout {
     }
 
     private String getDayStatus(LocalDate d) {
-        if (isBankHoliday(d)) return "公共假日 · " + getBankHolidayName(d);
-        if (isLeave(d)) return "请假";
-        if (isManualRest(d)) return "休息";
-        if (prefs.contains(OVERRIDE_PREFIX + d) && getHours(d) > 0) return "自定义上班";
-        if (getHours(d) > 0) return "正常上班";
-        return "休息";
+        if (isBankHoliday(d)) return WorkLanguage.text(R.string.wh_text_052) + getBankHolidayName(d);
+        if (isLeave(d)) return WorkLanguage.text(R.string.wh_text_053);
+        if (isManualRest(d)) return WorkLanguage.text(R.string.wh_text_054);
+        if (prefs.contains(OVERRIDE_PREFIX + d) && getHours(d) > 0) return WorkLanguage.text(R.string.wh_text_055);
+        if (getHours(d) > 0) return WorkLanguage.text(R.string.wh_text_056);
+        return WorkLanguage.text(R.string.wh_text_054);
     }
 
     private boolean isDeducted(LocalDate d) { return prefs.getBoolean(deductKey(d), false); }
@@ -672,9 +672,9 @@ public class WagePanel extends LinearLayout {
     private String trimMoney(float value) { return value == 0f ? "" : String.format(Locale.US, "%.2f", value).replaceAll("0+$", "").replaceAll("\\.$", ""); }
     private String formatHours(float h) {
         int mins = Math.round(h * 60f), hours = mins / 60, m = mins % 60;
-        if (m == 0) return hours + "小时";
-        if (hours == 0) return m + "分钟";
-        return hours + "小时" + m + "分钟";
+        if (m == 0) return hours + WorkLanguage.text(R.string.wh_text_057);
+        if (hours == 0) return m + WorkLanguage.text(R.string.wh_text_058);
+        return hours + WorkLanguage.text(R.string.wh_text_057) + " " + m + WorkLanguage.text(R.string.wh_text_058);
     }
     private LinearLayout vertical() { LinearLayout l = new LinearLayout(host); l.setOrientation(LinearLayout.VERTICAL); return l; }
     private LinearLayout horizontal() { LinearLayout l = new LinearLayout(host); l.setOrientation(LinearLayout.HORIZONTAL); return l; }

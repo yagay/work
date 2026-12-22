@@ -84,9 +84,9 @@ public class WorkAlarmRingService extends Service {
         if (nm != null) {
             NotificationChannel c = new NotificationChannel(
                     CHANNEL,
-                    "上班闹钟响铃",
+                    WorkLanguage.text(R.string.wh_text_071),
                     NotificationManager.IMPORTANCE_HIGH);
-            c.setDescription("上班闹钟正在响铃；允许锁屏全屏提醒和持续顶部提醒");
+            c.setDescription(WorkLanguage.text(R.string.wh_text_072));
             c.setSound(null, null);
             c.enableVibration(false);
             c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -157,8 +157,8 @@ public class WorkAlarmRingService extends Service {
 
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("上班闹钟")
-                .setContentText("到上班时间了")
+                .setContentTitle(WorkLanguage.text(R.string.wh_text_073))
+                .setContentText(WorkLanguage.text(R.string.wh_text_074))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(true)
@@ -177,10 +177,10 @@ public class WorkAlarmRingService extends Service {
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             b.addAction(new Notification.Action.Builder(
                     null,
-                    "稍后 " + snoozeMinutes + " 分钟",
+                    WorkLanguage.text(R.string.wh_text_075) + snoozeMinutes + WorkLanguage.text(R.string.wh_text_076),
                     snooze).build());
         }
-        b.addAction(new Notification.Action.Builder(null, "停止闹钟", stop).build());
+        b.addAction(new Notification.Action.Builder(null, WorkLanguage.text(R.string.wh_text_077), stop).build());
         return b.build();
     }
 

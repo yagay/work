@@ -10,6 +10,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri(providers.gradleProperty("ycommonRepository").getOrElse("../YCommon/common-build/build/sdk-repository"))
+            content { includeGroup("com.yagay.ycommon") }
+        }
     }
 }
 rootProject.name = "WorkHoursApp"
