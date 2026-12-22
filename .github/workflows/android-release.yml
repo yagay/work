@@ -102,6 +102,11 @@ jobs:
           trap 'rm -f "$KEYSTORE" "$RUNNER_TEMP/workhours-aligned.apk"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           CERT=$(keytool -exportcert -keystore "$KEYSTORE" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | sha256sum | awk '{print $1}')
+          PINNED_SIGNER=$(tr -d '[:space:]' < signing/release-certificate.sha256)
+          if [ "$CERT" != "$PINNED_SIGNER" ]; then
+            echo "::error::Signing key does not match the permanent WorkHours release certificate"
+            exit 1
+          fi
           if [ -n "$EXPECTED_SIGNER" ] && [ "$CERT" != "$(printf '%s' "$EXPECTED_SIGNER" | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')" ]; then
             echo "::error::Release certificate does not match the configured fingerprint"
             exit 1
