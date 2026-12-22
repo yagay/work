@@ -116,7 +116,7 @@ jobs:
           if [ -n "$PREVIOUS" ]; then
             PREVIOUS_DIR=$(mktemp -d)
             gh release download "$PREVIOUS" --pattern signature.txt --dir "$PREVIOUS_DIR"
-            PREVIOUS_CERT=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$PREVIOUS_DIR/signature.txt")
+            PREVIOUS_CERT=$(sed -En 's/^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)* Signer( #[0-9]+)?) certificate SHA-256 digest: ([a-fA-F0-9]{64})$/\4/p' "$PREVIOUS_DIR/signature.txt" | sort -u)
             if [ "$PREVIOUS_CERT" != "$CERT" ]; then
               echo "::error::Signing certificate differs from previous release $PREVIOUS"
               exit 1
@@ -134,7 +134,7 @@ jobs:
           "$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$OUT" "$RUNNER_TEMP/workhours-aligned.apk"
           "$BT/zipalign" -c -P 16 4 "$OUT"
           "$BT/apksigner" verify --verbose --print-certs "$OUT" | tee artifacts/signature.txt
-          ACTUAL=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' artifacts/signature.txt)
+          ACTUAL=$(sed -En 's/^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)* Signer( #[0-9]+)?) certificate SHA-256 digest: ([a-fA-F0-9]{64})$/\4/p' artifacts/signature.txt | sort -u)
           test "$ACTUAL" = "$CERT"
           ABIS=$(unzip -Z1 "$OUT" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u)
           [ -z "$ABIS" ] || [ "$ABIS" = "arm64-v8a" ]
