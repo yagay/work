@@ -458,6 +458,7 @@ public class WagePanel extends LinearLayout {
         }
         float wage = 0f, deduction = 0f, hours = 0f;
         int workDays = 0, deductionDays = 0;
+        float annualDays = 0f, annualPay = 0f;
         DateTimeFormatter df = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_031), WorkLanguage.locale());
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             float h = getHours(d);
@@ -465,6 +466,9 @@ public class WagePanel extends LinearLayout {
             float after = getWageForDate(d);
             hours += h;
             wage += after;
+            float annualFraction = getAnnualLeaveFraction(d);
+            annualDays += annualFraction;
+            if (annualFraction > 0f) annualPay += after;
             if (h > 0) workDays++;
             if (isDeducted(d)) { deduction += before; deductionDays++; }
             if (h > 0 || before > 0 || isDeducted(d) || isLeave(d) || isBankHoliday(d)) {
