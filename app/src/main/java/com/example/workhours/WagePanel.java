@@ -47,6 +47,7 @@ public class WagePanel extends LinearLayout {
     private static final String WAGE_DEDUCT_PREFIX = "wage_deduct_";
     private static final String OVERRIDE_PREFIX = "hours_";
     private static final String LEAVE_PREFIX = "leave_";
+    private static final String ANNUAL_LEAVE_PREFIX = "annual_leave_";
     private static final String REST_PREFIX = "rest_";
     private static final String START_TIME_KEY = "start_time";
     private static final String END_TIME_KEY = "end_time";
@@ -370,7 +371,7 @@ public class WagePanel extends LinearLayout {
         dayDetails.removeAllViews();
 
         float hours = 0f, wage = 0f, deduction = 0f;
-        int workDays = 0, deductionDays = 0;
+        int workDays = 0, deductionDays = 0;float annualDays=0f,annualPay=0f;
         DateTimeFormatter rowFormat = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_031), WorkLanguage.locale());
         for (LocalDate d = rangeStartDate; !d.isAfter(rangeEndDate); d = d.plusDays(1)) {
             float h = getHours(d);
@@ -378,9 +379,10 @@ public class WagePanel extends LinearLayout {
             float after = getWageForDate(d);
             hours += h;
             wage += after;
+            annualDays+=getAnnualLeaveFraction(d);if(getAnnualLeaveFraction(d)>0)annualPay+=after;
             if (h > 0) workDays++;
             if (isDeducted(d)) { deduction += before; deductionDays++; }
-            if (h > 0 || before > 0 || isDeducted(d) || isLeave(d) || isBankHoliday(d) || isManualRest(d)) {
+            if (h > 0 || before > 0 || isDeducted(d) || isLeave(d) || getAnnualLeaveFraction(d)>0f || isBankHoliday(d) || isManualRest(d)) {
                 TextView row = text(d.format(rowFormat) + " ｜ " + getDayStatus(d)
                         + " ｜ " + formatHours(h) + " ｜ " + money(after)
                         + (isDeducted(d) ? WorkLanguage.text(R.string.wh_text_032) : ""), 13, isDeducted(d));
@@ -393,7 +395,7 @@ public class WagePanel extends LinearLayout {
                 + "（" + days + WorkLanguage.text(R.string.wh_text_034)
                 + WorkLanguage.text(R.string.wh_text_035) + formatHours(hours) + WorkLanguage.text(R.string.wh_text_036) + workDays + WorkLanguage.text(R.string.wh_text_037)
                 + WorkLanguage.text(R.string.wh_text_038) + money(wage) + WorkLanguage.text(R.string.wh_text_039) + money(deduction)
-                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037));
+                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" ｜ 年假 "+annualDays+" 天 ｜ 年假工资 "+money(annualPay));
     }
 
     private void refreshWeek() {
@@ -417,7 +419,7 @@ public class WagePanel extends LinearLayout {
             return;
         }
         float wage = 0f, deduction = 0f, hours = 0f;
-        int deductionDays = 0;
+        int deductionDays = 0;float annualDays=0f,annualPay=0f;
         DateTimeFormatter df = DateTimeFormatter.ofPattern(WorkLanguage.text(R.string.wh_text_031), WorkLanguage.locale());
         for (LocalDate d = effectiveStart; !d.isAfter(effectiveEnd); d = d.plusDays(1)) {
             float h = getHours(d);
@@ -425,6 +427,7 @@ public class WagePanel extends LinearLayout {
             float after = getWageForDate(d);
             hours += h;
             wage += after;
+            annualDays+=getAnnualLeaveFraction(d);if(getAnnualLeaveFraction(d)>0)annualPay+=after;
             if (isDeducted(d)) { deduction += before; deductionDays++; }
             TextView row = text(d.format(df) + " ｜ " + getDayStatus(d)
                     + " ｜ " + formatHours(h) + " ｜ " + money(after)
@@ -435,7 +438,7 @@ public class WagePanel extends LinearLayout {
         weekSummary.setText(WorkLanguage.text(R.string.wh_text_044) + formatHours(hours)
                 + WorkLanguage.text(R.string.wh_text_045) + money(wage)
                 + WorkLanguage.text(R.string.wh_text_040) + money(deduction)
-                + WorkLanguage.text(R.string.wh_text_046) + deductionDays + WorkLanguage.text(R.string.wh_text_037));
+                + WorkLanguage.text(R.string.wh_text_046) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" ｜ 年假 "+annualDays+" 天 ｜ 年假工资 "+money(annualPay));
     }
 
     private void refreshMonth() {
@@ -477,7 +480,7 @@ public class WagePanel extends LinearLayout {
                 + WorkLanguage.text(R.string.wh_text_050) + formatHours(hours) + WorkLanguage.text(R.string.wh_text_036) + workDays + WorkLanguage.text(R.string.wh_text_037)
                 + WorkLanguage.text(R.string.wh_text_051) + money(wage)
                 + WorkLanguage.text(R.string.wh_text_039) + money(deduction)
-                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037));
+                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" ｜ 年假 "+annualDays+" 天 ｜ 年假工资 "+money(annualPay));
     }
 
     private float getWageForDate(LocalDate date) {
@@ -494,6 +497,8 @@ public class WagePanel extends LinearLayout {
         boolean publicHoliday = HolidayCalendar.isPublicHoliday(prefs, date);
         boolean holidayPaid = isPublicHolidayPaid(rule);
         if (!"monthly".equals(rule.mode)) {
+            float annualFraction = getAnnualLeaveFraction(date);
+            if (annualFraction > 0f) return getConfiguredDailyHours() * rule.amount * annualFraction;
             if (publicHoliday && holidayPaid && isPlannedPaidDay(date)) {
                 return getConfiguredDailyHours() * rule.amount;
             }
@@ -503,7 +508,7 @@ public class WagePanel extends LinearLayout {
         if (!isPlannedPaidDay(date)) return 0f;
         if (publicHoliday && !holidayPaid) return 0f;
         int planned = getPlannedPaidDays(YearMonth.from(date));
-        return planned <= 0 ? 0f : rule.amount / planned;
+        return planned <= 0 ? 0f : rule.amount / planned * (getAnnualLeaveFraction(date)==0.5f?0.5f:1f);
     }
 
     private boolean isPublicHolidayPaid(WageRule rule) {
@@ -572,13 +577,14 @@ public class WagePanel extends LinearLayout {
         if (date.isAfter(LocalDate.now())) return 0f;
         LocalDate ws = getWorkStartDate();
         if (ws != null && date.isBefore(ws)) return 0f;
-        if (isBankHoliday(date) || isLeave(date) || isManualRest(date)) return 0f;
+        if (isBankHoliday(date) || isLeave(date) || isManualRest(date) || getAnnualLeaveFraction(date)>0f) return 0f;
         boolean configured = isPlannedPaidDay(date);
         return prefs.getFloat(OVERRIDE_PREFIX + date, configured ? getConfiguredDailyHours() : 0f);
     }
 
     private String getDayStatus(LocalDate d) {
         if (isBankHoliday(d)) return WorkLanguage.text(R.string.wh_text_052) + getBankHolidayName(d);
+        if (getAnnualLeaveFraction(d)>0f) return getAnnualLeaveFraction(d)==0.5f?"半天带薪年假":"带薪年假";
         if (isLeave(d)) return WorkLanguage.text(R.string.wh_text_053);
         if (isManualRest(d)) return WorkLanguage.text(R.string.wh_text_054);
         if (prefs.contains(OVERRIDE_PREFIX + d) && getHours(d) > 0) return WorkLanguage.text(R.string.wh_text_055);
@@ -586,6 +592,7 @@ public class WagePanel extends LinearLayout {
         return WorkLanguage.text(R.string.wh_text_054);
     }
 
+    private float getAnnualLeaveFraction(LocalDate d){return prefs.getFloat(ANNUAL_LEAVE_PREFIX+d,0f);}
     private boolean isDeducted(LocalDate d) { return prefs.getBoolean(deductKey(d), false); }
     private String deductKey(LocalDate d) { return WAGE_DEDUCT_PREFIX + d; }
     private boolean isLeave(LocalDate d) { return prefs.getBoolean(LEAVE_PREFIX + d, false); }
