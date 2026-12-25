@@ -325,6 +325,8 @@ public class MainActivity extends LocalizedActivity {
             boolean holiday = !before && HolidayCalendar.isPublicHoliday(prefs, d);
             boolean selected = multiSelectionMode && selectedDates.contains(d);
             boolean leave = !holiday && !before && isLeave(d);
+            float annualFraction = before ? 0f : getAnnualLeaveFraction(d);
+            boolean annualLeave = annualFraction > 0f;
             boolean manualRest = !holiday && !leave && !before && isManualRest(d);
             boolean configured = !before && isConfiguredWorkDay(d) && !holiday;
             boolean override = !holiday && !leave && !manualRest && !before && hasOverride(d);
@@ -343,7 +345,7 @@ public class MainActivity extends LocalizedActivity {
                 cell.setBackground(UiStyle.roundRect(this, UiStyle.CAL_OVERRIDE_BG, 12, UiStyle.CAL_OVERRIDE_BORDER, 2));
             } else if (d.equals(today)) {
                 cell.setBackground(UiStyle.roundRect(this, UiStyle.CAL_TODAY_BG, 12, UiStyle.CAL_TODAY_BORDER, 1));
-            } else if (leave) {
+            } else if (annualLeave || leave) {
                 cell.setBackground(UiStyle.roundRect(this, UiStyle.CAL_LEAVE_BG, 12, UiStyle.CAL_LEAVE_BORDER, 1));
             } else if (overtime > 0) {
                 cell.setBackground(UiStyle.roundRect(this, UiStyle.CAL_OVERTIME_BG, 12, UiStyle.CAL_OVERTIME_BORDER, 1));
@@ -364,6 +366,7 @@ public class MainActivity extends LocalizedActivity {
             String value = "";
             if (future) {
                 if (holiday) value = getBankHolidayName(d);
+                else if (annualLeave) value = annualFraction == 0.5f ? "½ Annual leave" : "Annual leave";
                 else if (leave) value = WorkLanguage.text(R.string.wh_text_053);
                 else if (manualRest) value = WorkLanguage.text(R.string.wh_text_054);
                 else if (override) value = WorkLanguage.text(R.string.wh_text_099);
@@ -371,9 +374,11 @@ public class MainActivity extends LocalizedActivity {
                 if (showingWageStats) {
                     value = moneyShort(wage);
                     if (holiday) value = (wage > 0 ? moneyShort(wage) : "£0") + "\n" + getBankHolidayName(d);
+                    else if (annualLeave) value = (wage > 0 ? moneyShort(wage) + "\n" : "") + (annualFraction == 0.5f ? "½ Annual leave" : "Annual leave");
                     else if (leave || manualRest || autoRest) value = wage > 0 ? moneyShort(wage) : "£0";
                 } else {
                     if (holiday) value = getBankHolidayName(d);
+                    else if (annualLeave) value = annualFraction == 0.5f ? "½ Annual leave" : "Annual leave";
                     else if (leave) value = WorkLanguage.text(R.string.wh_text_053);
                     else if (manualRest || autoRest) value = overtime > 0 ? shortHours(overtime) : WorkLanguage.text(R.string.wh_text_054);
                     else if (total > 0) value = shortHours(total);
@@ -381,7 +386,7 @@ public class MainActivity extends LocalizedActivity {
             }
             if (selected) value = value.isEmpty() ? WorkLanguage.text(R.string.wh_text_100) : "✓ " + value;
 
-            TextView st = text(value, 10, selected || leave || holiday || manualRest || override || autoRest || overtime > 0);
+            TextView st = text(value, 10, selected || annualLeave || leave || holiday || manualRest || override || autoRest || overtime > 0);
             st.setGravity(Gravity.CENTER);
             st.setSingleLine(false);
             cell.addView(st);
@@ -682,13 +687,13 @@ public class MainActivity extends LocalizedActivity {
         for(int i=0;i<cells;i++){
             int day=i-leading+1; if(day<1||day>days){calendarGrid.addView(text("",13,false),gridParams());continue;}
             LocalDate d=displayedMonth.atDay(day); boolean future=d.isAfter(today), before=ws!=null&&d.isBefore(ws), weekend=d.getDayOfWeek()==DayOfWeek.SATURDAY||d.getDayOfWeek()==DayOfWeek.SUNDAY;
-            boolean holiday=!before&&isBankHoliday(d), leave=!holiday&&!before&&isLeave(d), manualRest=!holiday&&!leave&&!before&&isManualRest(d), configured=!before&&isConfiguredWorkDay(d)&&!holiday, override=!holiday&&!leave&&!manualRest&&!before&&hasOverride(d), autoRest=!holiday&&!leave&&!manualRest&&!override&&!before&&!configured;
+            boolean holiday=!before&&isBankHoliday(d), annualLeave=!before&&getAnnualLeaveFraction(d)>0f, leave=!holiday&&!before&&isLeave(d), manualRest=!holiday&&!leave&&!before&&isManualRest(d), configured=!before&&isConfiguredWorkDay(d)&&!holiday, override=!holiday&&!leave&&!manualRest&&!before&&hasOverride(d), autoRest=!holiday&&!leave&&!manualRest&&!override&&!before&&!configured;
             float normal=(future||before)?0:getBaseHoursForDate(d,daily,configured), overtime=(future||before)?0:getOvertimeHours(d), total=normal+overtime;
             LinearLayout cell=vertical();cell.setGravity(Gravity.CENTER);cell.setPadding(dp(2),dp(6),dp(2),dp(5));
-            if(d.equals(today))cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_TODAY_BG,12,UiStyle.CAL_TODAY_BORDER,1));else if(leave)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_LEAVE_BG,12,UiStyle.CAL_LEAVE_BORDER,1));else if(overtime>0)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_OVERTIME_BG,12,UiStyle.CAL_OVERTIME_BORDER,1));else if(override)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_OVERRIDE_BG,12,UiStyle.CAL_OVERRIDE_BORDER,1));else if(holiday)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_HOLIDAY_BG,12,UiStyle.CAL_HOLIDAY_BORDER,1));else if(autoRest||manualRest||weekend)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_REST_BG,12,UiStyle.CAL_REST_BORDER,1));
+            if(d.equals(today))cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_TODAY_BG,12,UiStyle.CAL_TODAY_BORDER,1));else if(annualLeave||leave)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_LEAVE_BG,12,UiStyle.CAL_LEAVE_BORDER,1));else if(overtime>0)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_OVERTIME_BG,12,UiStyle.CAL_OVERTIME_BORDER,1));else if(override)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_OVERRIDE_BG,12,UiStyle.CAL_OVERRIDE_BORDER,1));else if(holiday)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_HOLIDAY_BG,12,UiStyle.CAL_HOLIDAY_BORDER,1));else if(autoRest||manualRest||weekend)cell.setBackground(UiStyle.roundRect(this,UiStyle.CAL_REST_BG,12,UiStyle.CAL_REST_BORDER,1));
             TextView dt=text(day+(getDayNote(d).isEmpty()?"":" ·"),14,d.equals(today));if(!getDayNote(d).isEmpty())cell.setContentDescription(d+WorkLanguage.text(R.string.wh_text_098)+getDayNote(d));dt.setGravity(Gravity.CENTER);if(before)dt.setTextColor(UiStyle.CAL_DISABLED_TEXT);cell.addView(dt);
             String status=""; if(before)status=WorkLanguage.text(R.string.wh_text_124);else if(holiday)status=WorkLanguage.text(R.string.wh_text_125);else if(getAnnualLeaveFraction(d)>0)status=getAnnualLeaveFraction(d)==0.5f?"Half leave":"Annual leave";else if(leave)status=WorkLanguage.text(R.string.wh_text_053);else if(manualRest)status=WorkLanguage.text(R.string.wh_text_054);else if(!future&&autoRest)status=overtime>0?WorkLanguage.text(R.string.wh_text_126)+shortHours(overtime):WorkLanguage.text(R.string.wh_text_054);else if(!future&&total>0)status=shortHours(total)+(overtime>0?WorkLanguage.text(R.string.wh_text_127):"");else if(future&&override)status=WorkLanguage.text(R.string.wh_text_099);
-            TextView st=text(status,10,leave||holiday||manualRest||override||autoRest||overtime>0);st.setGravity(Gravity.CENTER);cell.addView(st);
+            TextView st=text(status,10,annualLeave||leave||holiday||manualRest||override||autoRest||overtime>0);st.setGravity(Gravity.CENTER);cell.addView(st);
             if(!before)cell.setOnClickListener(v->{if(isBankHoliday(d))showHolidayNoteDialog(d);else showEditDayDialog(d);});
             calendarGrid.addView(cell,gridParams());
         }
