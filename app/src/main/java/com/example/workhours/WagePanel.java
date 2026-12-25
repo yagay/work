@@ -395,7 +395,7 @@ public class WagePanel extends LinearLayout {
                 + "（" + days + WorkLanguage.text(R.string.wh_text_034)
                 + WorkLanguage.text(R.string.wh_text_035) + formatHours(hours) + WorkLanguage.text(R.string.wh_text_036) + workDays + WorkLanguage.text(R.string.wh_text_037)
                 + WorkLanguage.text(R.string.wh_text_038) + money(wage) + WorkLanguage.text(R.string.wh_text_039) + money(deduction)
-                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" | Annual leave "+annualDays+" days | Annual leave工资 "+money(annualPay));
+                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" | Annual leave "+annualDays+" days | Annual leave pay "+money(annualPay));
     }
 
     private void refreshWeek() {
@@ -438,7 +438,7 @@ public class WagePanel extends LinearLayout {
         weekSummary.setText(WorkLanguage.text(R.string.wh_text_044) + formatHours(hours)
                 + WorkLanguage.text(R.string.wh_text_045) + money(wage)
                 + WorkLanguage.text(R.string.wh_text_040) + money(deduction)
-                + WorkLanguage.text(R.string.wh_text_046) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" | Annual leave "+annualDays+" days | Annual leave工资 "+money(annualPay));
+                + WorkLanguage.text(R.string.wh_text_046) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" | Annual leave "+annualDays+" days | Annual leave pay "+money(annualPay));
     }
 
     private void refreshMonth() {
@@ -480,7 +480,7 @@ public class WagePanel extends LinearLayout {
                 + WorkLanguage.text(R.string.wh_text_050) + formatHours(hours) + WorkLanguage.text(R.string.wh_text_036) + workDays + WorkLanguage.text(R.string.wh_text_037)
                 + WorkLanguage.text(R.string.wh_text_051) + money(wage)
                 + WorkLanguage.text(R.string.wh_text_039) + money(deduction)
-                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" | Annual leave "+annualDays+" days | Annual leave工资 "+money(annualPay));
+                + WorkLanguage.text(R.string.wh_text_040) + deductionDays + WorkLanguage.text(R.string.wh_text_037)+" | Annual leave "+annualDays+" days | Annual leave pay "+money(annualPay));
     }
 
     private float getWageForDate(LocalDate date) {
@@ -584,7 +584,7 @@ public class WagePanel extends LinearLayout {
 
     private String getDayStatus(LocalDate d) {
         if (isBankHoliday(d)) return WorkLanguage.text(R.string.wh_text_052) + getBankHolidayName(d);
-        if (getAnnualLeaveFraction(d)>0f) return getAnnualLeaveFraction(d)==0.5f?"半天Paid annual leave":"Paid annual leave";
+        if (getAnnualLeaveFraction(d)>0f) return getAnnualLeaveFraction(d)==0.5f?"Half-day paid annual leave":"Paid annual leave";
         if (isLeave(d)) return WorkLanguage.text(R.string.wh_text_053);
         if (isManualRest(d)) return WorkLanguage.text(R.string.wh_text_054);
         if (prefs.contains(OVERRIDE_PREFIX + d) && getHours(d) > 0) return WorkLanguage.text(R.string.wh_text_055);
